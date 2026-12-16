@@ -1,22 +1,27 @@
 # Technical Architecture
 
-## 1. Recommended stack
+## 1. Approved stack
 
-Use the following as the default unless repository inspection reveals a compelling reason to change:
+The stack below is approved in `docs/DECISIONS.md`. Changing it requires a new recorded decision.
 
-- Next.js App Router
+- Vite + React single-page application (D-01)
 - React + TypeScript strict mode
-- Tailwind CSS for layout and utility styling, with CSS variables for design tokens
-- PixiJS for high-performance 2D map and vehicle rendering, or Canvas 2D if a small prototype proves it sufficient
+- Tailwind CSS for layout and utility styling, with CSS variables for design tokens (D-01; introduced in Phase 02, D-36)
+- PixiJS for high-performance 2D map and vehicle rendering, or Canvas 2D if a small prototype proves it sufficient (decided in Phase 03, OQ-05)
 - Zustand for UI/editor state; simulation state must remain in the simulation engine, not in React component state
 - Zod for import/export validation and runtime boundary checks
-- next-intl (or another maintained Next.js-compatible i18n solution) for localization
+- i18next + react-i18next for localization (D-26)
 - Vitest for unit tests
-- Playwright for browser-level tests
-- ESLint + Prettier
-- Vercel for deployment
+- Playwright for browser-level tests (Chromium from Phase 01, D-28)
+- ESLint + Prettier, with `eslint-plugin-jsx-a11y` (D-29) and `eslint-plugin-i18next` if compatible (D-30)
+- Node 24 LTS and npm with a committed lockfile (D-31)
+- Vercel for deployment, as a static site
 
-Do not add a database, authentication, analytics, or a backend for the first release without explicit approval.
+Add each library in the phase that first uses it, not before.
+
+Supported browsers: the latest two versions of Chrome, Edge, Firefox, and Safari (D-38).
+
+Do not add a database, authentication, analytics, or a backend for the first release without explicit approval (D-03).
 
 ## 2. System boundaries
 
@@ -40,15 +45,24 @@ Responsible for translation messages, locale selection, formatting, and fallback
 
 ## 3. Simulation execution
 
-Start with a fixed-step simulation loop. Use a Web Worker when profiling or architecture indicates that simulation work could block interaction. The simulation must not rely on requestAnimationFrame timing for its logical correctness.
+Start with a fixed-step simulation loop. Use a Web Worker when profiling or architecture indicates that simulation work could block interaction (OQ-03). The simulation must not rely on requestAnimationFrame timing for its logical correctness.
+
+The engine is pure TypeScript, independent of React and Zustand, with a fixed timestep, seeded randomness, and fully serializable state (D-05).
 
 Recommended model:
-- Fixed simulation timestep, e.g. 0.1 simulated seconds per step.
+- Fixed simulation timestep, e.g. 0.1 simulated seconds per step (final value decided by benchmark, OQ-01).
 - Accumulator to handle render/simulation cadence differences.
 - Render interpolation between simulation snapshots.
 - Explicit pause and speed multiplier.
 - Deterministic seeded random number generator.
-- Versioned serializable state snapshots if time scrubbing is required.
+- Versioned serializable state snapshots, used for timeline seeking (D-13).
+
+Time scale and speed (D-06, D-07):
+- At 1×, one simulated minute passes per real second; a full day takes 24 real minutes.
+- Normal speeds 0.5×–4×; timelapse speeds 16×–60×.
+- 16× is guaranteed, as defined by the benchmark in D-34; 60× is best-effort.
+- The UI shows the actual achieved speed.
+- The timestep never changes with speed, and steps are never skipped or merged to keep up. If the engine cannot keep up, the achieved speed is lower and is displayed as such.
 
 The exact timestep and performance budget must be validated through benchmarks rather than assumed.
 
@@ -56,10 +70,11 @@ The exact timestep and performance budget must be validated through benchmarks r
 
 - `CityProject`: id, schemaVersion, name, createdAt, updatedAt, settings, map, demandProfile.
 - `RoadNode`: id, x, y, nodeKind, connectedRoadIds.
-- `RoadEdge`: id, fromNodeId, toNodeId, laneCount, speedLimit, direction, roadClass, length.
-- `Intersection`: derived or explicitly modeled node with control policy.
-- `Vehicle`: id, originNodeId, destinationNodeId, currentEdgeId, progress, speed, route, vehicleClass.
-- `DemandProfile`: time intervals, origin/destination weights, vehicle rate, vehicle mix.
+- `RoadEdge`: id, fromNodeId, toNodeId, lanesPerDirection (1–2), oneWay, roadClass (`local` | `arterial`), length. A straight segment between grid-snapped endpoints (D-15). Speed limit is derived from road class (Local 40 km/h, Arterial 60 km/h) and is not stored per edge (D-16, D-35).
+- `Intersection`: derived or explicitly modeled node with control policy: priority control or fixed-time signals (D-09). Crossing roads always create an intersection; there are no bridges (D-15).
+- `Vehicle`: id, originNodeId, destinationNodeId, currentEdgeId, lane, progress, speed, route, vehicleClass. The lane is chosen on entering a road and does not change mid-road (D-04).
+- `DemandZone`: id, kind (`residential` | `commercial`), attached road node id, trip weight (D-08).
+- `DemandProfile`: time intervals, zone weights, vehicle rate, vehicle mix. The default profile has morning and evening peaks (D-08).
 - `SimulationConfig`: seed, timestep, demand multiplier, driver behavior, signal policy.
 - `SimulationMetrics`: throughput, mean travel time, queue length, congestion, active vehicles.
 
@@ -72,7 +87,8 @@ Do not store redundant topology if it can be derived safely. Document coordinate
 - Batch static geometry where possible.
 - Avoid React re-rendering for every vehicle position update.
 - Use typed arrays or compact structures only if profiling justifies the complexity.
-- Define performance targets and test on a representative low/mid-range laptop.
+- Performance targets (D-18): 1,000 active vehicles at 60 fps on the reference desktop, 2,000 as a stretch goal; tablets must reach 30 fps.
+- Reference hardware (D-19): approximately 2020-era 4-core CPU with integrated graphics, 1080p screen, current Chrome; reference tablet is an iPad from a similar era.
 - Handle browser tab visibility and context loss gracefully.
 
 ## 6. Persistence and project format
@@ -84,18 +100,19 @@ Do not store redundant topology if it can be derived safely. Document coordinate
 - Provide migration functions for future schema versions.
 - Never silently discard unknown project data.
 
-## 7. Suggested module boundaries
+## 7. Module boundaries
+
+This is the single planned source layout; `README.md` shows only what currently exists. Folders are created when a phase first puts real files in them.
 
 ```text
 src/
-  app/
+  app/          # application entry: root component and providers (not a routing folder)
   components/
   features/
     editor/
     simulation/
     timelapse/
     settings/
-    tutorials/
   game/
     core/
     graph/
@@ -108,8 +125,12 @@ src/
   rendering/
   persistence/
   i18n/
+    locales/    # bundled message catalogs, one folder per locale
   workers/
   styles/
+e2e/            # Playwright browser tests
 ```
+
+Unit tests live next to the code they test (`*.test.ts` / `*.test.tsx`). A `features/tutorials/` folder is not planned for the MVP because the onboarding tutorial is deferred (D-21).
 
 The simulation domain should be testable in Node/Vitest without mounting React or a browser canvas.

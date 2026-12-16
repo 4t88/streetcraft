@@ -9,6 +9,12 @@ This is an approval-gated project. Read the project docs and inspect the current
 ## TASK
 Implement vehicle agents, edge progress, following distance, road direction, queues, road capacity, and basic intersection conflict/priority rules. Add simulation invariants and tests.
 
+Applicable decisions (`docs/DECISIONS.md`): D-04, D-09, D-10, D-11, D-12, D-16.
+- Vehicles follow the car ahead within a lane, choose a lane on entering a road, and never change lanes mid-road (D-04).
+- Priority control and fixed-time signals; all-way stops deferred (D-09). Arterial roads have priority; right-hand traffic (D-16).
+- Tests verify that vehicles never run red lights and that signals and priority control produce measurably different results (D-10).
+- Detect and report gridlock, never force vehicles through it, and do not auto-pause (D-11, D-12). Define the detection rule and record it (OQ-11).
+
 ## CONSTRAINTS
 - Do not implement later phases.
 - Do not change the approved architecture silently.

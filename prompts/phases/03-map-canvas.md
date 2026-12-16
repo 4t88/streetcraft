@@ -9,6 +9,11 @@ This is an approval-gated project. Read the project docs and inspect the current
 ## TASK
 Implement the map rendering surface, world/screen coordinate transforms, camera pan/zoom, grid or subtle map background, resize handling, and rendering abstraction. Do not implement road editing yet.
 
+Applicable decisions (`docs/DECISIONS.md`): D-15, D-17, D-18, D-19.
+- Space + drag pans (D-17).
+- The grid supports grid-snapped road endpoints in Phase 04 (D-15).
+- Choose the renderer (PixiJS or Canvas 2D) by a minimal evaluation against D-18 and D-19, and record the result in `docs/DECISIONS.md` (OQ-05).
+
 ## CONSTRAINTS
 - Do not implement later phases.
 - Do not change the approved architecture silently.

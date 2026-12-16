@@ -4,9 +4,11 @@
 
 Before each phase is marked complete:
 - TypeScript typecheck
-- ESLint
+- ESLint (including `eslint-plugin-jsx-a11y`, D-29, and `eslint-plugin-i18next` if compatible, D-30)
+- Prettier format check
 - Unit tests relevant to changed modules
 - Production build
+- Playwright browser smoke test (Chromium, from Phase 01, D-28)
 - Browser tests for affected user journeys where practical
 
 ## 2. Unit tests
@@ -21,6 +23,10 @@ Prioritize:
 - Intersection conflict rules
 - Demand generation
 - Simulation clock and pause/speed/reset
+- Fixed timestep at every speed, with no skipped or merged steps (D-07)
+- No red-light running, and measurably different results between signal and priority control (D-10)
+- Gridlock detection and reporting without forcing vehicles through (D-11, D-12)
+- Seeking equals continuous running to the same time (D-13)
 - Determinism with fixed seeds
 - Metric calculations
 - Localization key completeness
@@ -40,6 +46,10 @@ Prioritize:
 
 Use Playwright for critical user journeys. Avoid brittle tests based on exact animation timing; assert state and behavior.
 
+Browser coverage (D-28, D-38):
+- Phase 01: a smoke test in Chromium, run locally and in CI.
+- Phase 12: expand coverage toward the supported browsers, the latest two versions of Chrome, Edge, Firefox, and Safari (Playwright's Chromium, Firefox, and WebKit engines, plus branded Chrome/Edge channels where available).
+
 ## 5. Visual QA
 
 Review screenshots at:
@@ -49,7 +59,7 @@ Review screenshots at:
 - Light theme
 - Dark theme
 - English
-- Spanish
+- Spanish (from Phase 11, D-25)
 - RTL locale once implemented
 - Empty map
 - Dense traffic
@@ -59,6 +69,12 @@ Review screenshots at:
 ## 6. Performance
 
 Record baseline metrics before optimization. Benchmark map rendering and simulation separately. Track frame rate, simulation step duration, memory use, and responsiveness under load.
+
+Targets and hardware:
+- 1,000 active vehicles at 60 fps on the reference desktop; 2,000 as a stretch goal; tablets must reach 30 fps (D-18).
+- Reference desktop: approximately 2020-era 4-core CPU, integrated graphics, 1080p screen, current Chrome. Reference tablet: iPad from a similar era (D-19).
+- The 16× guarantee is verified by the benchmark defined in D-34 (1,000 active vehicles, at least 16× in every one-second window, no skipped steps, no reduction in accuracy).
+- Report results as measured, with hardware, browser version, commit, and raw numbers. A failed target is reported as a failure, never hidden by changing the timestep or the workload.
 
 ## 7. Release gates
 

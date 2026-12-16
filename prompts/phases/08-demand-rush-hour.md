@@ -7,7 +7,11 @@ Act as the senior engineer responsible for this phase of Streetcraft. Follow `CL
 This is an approval-gated project. Read the project docs and inspect the current repository before making changes. The current phase is the only authorized scope.
 
 ## TASK
-Implement configurable origin/destination demand, deterministic spawning, vehicle mix if supported, and a daily demand curve with distinct morning and evening peaks. Expose validated simulation parameters.
+Implement configurable origin/destination demand between residential and commercial demand zones (D-08), deterministic spawning, vehicle mix if supported, and a daily demand curve with distinct morning and evening peaks. Expose validated simulation parameters.
+
+Applicable decisions (`docs/DECISIONS.md`): D-08.
+- Demand comes from residential and commercial zones attached to road nodes, with adjustable trip weights; the default daily profile has morning and evening peaks (D-08).
+- Help define the reference benchmark network for D-34 (OQ-02).
 
 ## CONSTRAINTS
 - Do not implement later phases.

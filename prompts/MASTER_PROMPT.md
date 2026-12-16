@@ -1,5 +1,7 @@
 # MASTER PROMPT — Streetcraft
 
+> **Updated 2026-12-15.** Phase 0 is complete. This prompt has been updated to reflect the approved decisions in `docs/DECISIONS.md`, which is the authority when anything here conflicts with it.
+
 Use this prompt once at the beginning of the project in Claude Code, from the repository root.
 
 ## ROLE
@@ -19,6 +21,7 @@ The project will be stored on GitHub and deployed on Vercel. Development will ha
 First, inspect the repository and read:
 - `CLAUDE.md`
 - `README.md`
+- `docs/DECISIONS.md`
 - `docs/PRODUCT_REQUIREMENTS.md`
 - `docs/ARCHITECTURE.md`
 - `docs/DESIGN_SYSTEM.md`
@@ -38,10 +41,10 @@ The application must ultimately include:
 3. A traffic simulation with moving vehicles that obey road connectivity, direction, speed, following distance, capacity, and intersection rules.
 4. User controls for start, pause, reset, speed, traffic demand, and supported traffic policies.
 5. A simulated clock and daily traffic profile with morning and evening rush hours.
-6. A timelapse/timeline that visualizes traffic across simulated time. Do not promise arbitrary scrubbing until a reliable snapshot/replay design exists.
+6. A timelapse/timeline that visualizes traffic across simulated time. Seeking restores deterministic states from saved snapshots and replay, and must produce exactly the same state as running continuously to that time (D-13).
 7. Useful metrics such as active vehicles, throughput, average trip time, queues, and congestion.
 8. Light, dark, and system themes.
-9. Localization architecture, with English and Spanish first and a path to additional major languages.
+9. Localization architecture from Phase 01, with an English catalog during development, complete Spanish before the first public release, and a path to additional major languages (D-22, D-23).
 10. Preferences including language, theme, reduced motion, and simulation defaults.
 11. Local-first save/load and validated project import/export.
 12. Responsive behavior, accessibility, keyboard shortcuts, and reduced-motion support.
@@ -49,19 +52,20 @@ The application must ultimately include:
 
 ## TECHNICAL DIRECTION
 
-Default proposal:
-- Next.js App Router
+Approved stack (see `docs/DECISIONS.md`):
+- Vite + React single-page application (D-01)
 - React and TypeScript strict mode
-- Tailwind CSS plus CSS variables/design tokens
+- Tailwind CSS plus CSS variables/design tokens (introduced in Phase 02)
 - PixiJS or Canvas 2D for map rendering; choose based on a minimal technical evaluation
 - Zustand for UI/editor state, not as the simulation engine
 - Pure TypeScript simulation domain
 - Fixed-step simulation clock with deterministic seeded randomness
 - Web Worker when profiling or architecture justifies it
 - Zod for import/export validation
-- next-intl or a maintained equivalent
+- i18next + react-i18next (D-26)
 - Vitest and Playwright
 - GitHub Actions and Vercel
+- Node 24 LTS and npm (D-31)
 
 Do not add a backend, database, login, analytics, or third-party tracking for the initial release unless you explain why it is necessary and obtain approval.
 

@@ -9,6 +9,14 @@ This is an approval-gated project. Read the project docs and inspect the current
 ## TASK
 Connect the engine to the renderer and UI. Implement moving vehicles, start/pause/reset, speed controls, demand controls, supported intersection controls, and live metrics. Use interpolation and avoid per-vehicle React renders.
 
+Applicable decisions (`docs/DECISIONS.md`): D-06, D-07, D-11, D-12, D-14, D-17, D-18, D-21, D-39.
+- Separate Design and Run modes; editing during a run asks for confirmation and then ends the run (D-14, D-39).
+- P plays and pauses (D-17). Normal speeds 0.5×–4×; display the actual achieved speed (D-06, D-07).
+- Report gridlock in the UI without auto-pausing (D-11, D-12).
+- Ship the single sample city (D-21, D-39).
+- Measure performance against D-18 and run the D-34 benchmark; report the results as measured.
+- Open questions to resolve or keep open with evidence: OQ-04, OQ-08, OQ-10.
+
 ## CONSTRAINTS
 - Do not implement later phases.
 - Do not change the approved architecture silently.

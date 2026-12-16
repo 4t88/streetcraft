@@ -1,5 +1,7 @@
 # Phase 0 — Discovery and technical plan
 
+> **Historical record — notice added 2026-12-15.** Phase 0 is complete. Its outcomes are recorded in `docs/DECISIONS.md`, which is now the authority. This prompt is preserved unchanged below.
+
 ## ROLE
 Act as the senior engineer responsible for this phase of Streetcraft. Follow `CLAUDE.md` and the relevant specifications.
 

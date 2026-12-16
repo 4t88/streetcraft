@@ -44,7 +44,7 @@ Tablet:
 - Make primary actions touch-friendly.
 
 Mobile:
-- Provide a view-only or limited editing experience unless usability testing supports full editing.
+- Provide a view-only experience in v1 (D-20); editing is not available on mobile.
 - Avoid squeezing the desktop toolbar into a tiny horizontal row.
 
 ## 5. Components

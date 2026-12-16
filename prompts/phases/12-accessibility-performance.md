@@ -9,6 +9,11 @@ This is an approval-gated project. Read the project docs and inspect the current
 ## TASK
 Run a structured accessibility, responsive, visual, and performance pass. Fix critical issues, benchmark rendering and simulation, profile hotspots, and optimize only where evidence supports it.
 
+Applicable decisions (`docs/DECISIONS.md`): D-18, D-19, D-20, D-28, D-34, D-38.
+- Performance targets and reference hardware: D-18, D-19. The 16× guarantee is verified with the D-34 benchmark; report results as measured.
+- Target browsers are the latest two versions of Chrome, Edge, Firefox, and Safari (D-38); expand Playwright coverage beyond Chromium (D-28).
+- Mobile is view-only (D-20).
+
 ## CONSTRAINTS
 - Do not implement later phases.
 - Do not change the approved architecture silently.
