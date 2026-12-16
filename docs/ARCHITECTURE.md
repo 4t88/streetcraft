@@ -11,8 +11,9 @@ The stack below is approved in `docs/DECISIONS.md`. Changing it requires a new r
 - Zustand for UI/editor state; simulation state must remain in the simulation engine, not in React component state
 - Zod for import/export validation and runtime boundary checks
 - i18next + react-i18next for localization (D-26)
+- lucide-react for icons (D-44)
 - Vitest for unit tests
-- Playwright for browser-level tests (Chromium from Phase 01, D-28)
+- Playwright for browser-level tests (Chromium from Phase 01, D-28), with `@axe-core/playwright` for accessibility scans (D-47)
 - ESLint 10 + Prettier, with `eslint-plugin-i18next` (D-30) and `eslint-plugin-jsx-a11y` (D-29). jsx-a11y runs on ESLint 10 through an npm override, an unofficial compatibility combination; see D-29.
 - Node 24 LTS and npm with a committed lockfile (D-31)
 - Vercel for deployment, as a static site

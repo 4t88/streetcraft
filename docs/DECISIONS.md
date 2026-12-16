@@ -205,6 +205,43 @@ Use TypeScript `~6.0.3` (6.0 patch releases only), not TypeScript 7.
 
 ---
 
+## Phase 02 decisions (approved 2026-12-16)
+
+**D-41 — Phase 02 component scope.**
+Build only `Button`, `IconButton`, `SegmentedControl`, `VisuallyHidden`, and `Panel`. Every other component listed in `DESIGN_SYSTEM.md` §5 is built in the phase that first uses it.
+*Rationale:* Avoid speculative or unused code and fake controls.
+*Affects:* `DESIGN_SYSTEM.md`, `prompts/phases/02-design-system.md`.
+
+**D-42 — Palette direction.**
+A cool neutral light theme, a restrained deep teal-blue accent, a blue-slate dark theme, neutral road grays, and a colorblind-aware congestion palette. Final values are checked by an automated contrast test and reviewed from screenshots.
+*Affects:* `DESIGN_SYSTEM.md`, `src/styles/tokens.css`.
+
+**D-43 — Typography.**
+Use the system sans-serif font stack. No font dependency.
+*Affects:* `DESIGN_SYSTEM.md`.
+
+**D-44 — Icons.**
+Use `lucide-react` (ISC license). Import only the icons that are used.
+*Affects:* `ARCHITECTURE.md`, `DESIGN_SYSTEM.md`.
+
+**D-45 — Theme persistence.**
+A minimal, versioned preferences record in localStorage containing only the theme (`light`, `dark`, or `system`). The default is `system`. Invalid, unknown-version, or unavailable storage falls back to the default without breaking the app. An inline script in `index.html` applies the theme before React starts, so the page never flashes the wrong theme. Phase 11 extends the record; this phase does not add a settings screen, a reduced-motion preference, or a reset action.
+*Affects:* `PREFERENCES.md`, `ARCHITECTURE.md`.
+
+**D-46 — Responsive breakpoints.**
+Mobile below 768 px, tablet 768–1023 px, desktop 1024 px and above. Mobile is view-only (D-20).
+*Affects:* `DESIGN_SYSTEM.md`, `UX_ACCESSIBILITY.md`.
+
+**D-47 — Form and control accessibility.**
+jsx-a11y's recommended and strict presets do not flag an unlabeled `<input>`. The opt-in rule `control-has-associated-label` was tested and is **not enabled**: it flags correctly labeled inputs (wrapped in a `<label>` or linked with `htmlFor`) and misses an unlabeled `<select>`. Instead, accessibility is enforced in three layers:
+1. Accessible names are required props in component APIs, so an unlabeled control does not type-check.
+2. Component tests find controls by accessible name (for example `getByRole('radio', { name })`), so an unlabeled control fails the test.
+3. `@axe-core/playwright` scans the rendered page for WCAG A/AA violations in both themes at mobile, tablet, and desktop sizes.
+D-29 is unchanged.
+*Affects:* `TESTING_QUALITY.md`, `UX_ACCESSIBILITY.md`, `package.json`.
+
+---
+
 ## Open questions
 
 Unresolved technical questions. Do not answer these by assumption; resolve them with evidence and record the outcome as a new decision.
@@ -244,3 +281,6 @@ The precise detection rule for gridlock (D-11), such as a cycle of blocked vehic
 
 **OQ-12 — Off-grid crossing points (Phase 04).**
 Endpoints are grid-snapped, but two straight segments at arbitrary angles can cross between grid points (D-15). Whether such a crossing creates an off-grid intersection node, or the placement is rejected or adjusted, is not yet decided. The minimum segment length after splitting at a crossing is also undecided.
+
+**OQ-13 — Component library for complex widgets (first phase that needs one).**
+Whether to adopt a component library for Dialog, Popover, Tooltip, and Slider, and which one, is undecided. It is decided in the first phase that needs one of these widgets. React Aria Components (Apache-2.0) was named as a candidate for its accessibility and right-to-left support, but nothing is chosen.

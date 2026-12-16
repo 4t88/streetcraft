@@ -9,6 +9,8 @@ Support:
 
 Theme must apply consistently to menus, dialogs, tooltips, panels, map overlays, and charts. The map's road and vehicle palette may adapt while preserving semantic meaning.
 
+Implemented in Phase 02 (D-45): the theme switcher in the top bar, with System as the default. The choice is saved in a versioned localStorage record (`streetcraft.preferences`, containing only the theme), applied before the first paint, and falls back to defaults if storage is unavailable or invalid. The remaining preferences, the settings screen, and reset to defaults arrive in Phase 11.
+
 ## 2. General preferences
 
 - Language
