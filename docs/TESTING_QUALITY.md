@@ -25,10 +25,11 @@ Prioritize:
 - Demand generation
 - Simulation clock and pause/speed/reset
 - Fixed timestep at every speed, with no skipped or merged steps (D-07)
-- No red-light running, and measurably different results between signal and priority control (D-10)
+- No red-light running by Compliant drivers (every driver in Phases 00–13), and measurably different results between signal and priority control (D-10, D-49)
 - Gridlock detection and reporting without forcing vehicles through (D-11, D-12)
 - Seeking equals continuous running to the same time (D-13)
-- Determinism with fixed seeds
+- Determinism with fixed seeds, including random decisions that do not depend on evaluation order or on other vehicles' draws (D-54)
+- From Phase 14 (D-51, D-54): behavioral violations never cause overlaps or unsafe conflict-zone occupation; safety invariants hold for every profile; behavioral state survives seeking, saving, and loading; the Compliant profile reproduces the Phases 00–13 baseline; the D-34 benchmark passes with the most demanding preset
 - Metric calculations
 - Localization key completeness
 

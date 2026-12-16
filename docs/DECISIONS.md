@@ -34,6 +34,7 @@ No backend, accounts, or analytics. Saving is local-first.
 Simplified microscopic simulation. Vehicles follow the car ahead within a lane, choose a lane upon entering a road, and do not change lanes mid-road.
 *Tradeoff:* Excluding mid-road lane changes keeps the model tractable and deterministic at the cost of some realism.
 *Affects:* `SIMULATION_SPEC.md`, `PRODUCT_REQUIREMENTS.md`.
+*Note:* In force for Phases 00–13. A planned extension after Phase 13 revisits it (D-50).
 
 **D-05 — Simulation engine boundary.**
 Pure TypeScript simulation engine, independent of React and Zustand. Fixed timestep, seeded randomness, fully serializable state.
@@ -59,6 +60,7 @@ Intersections support priority control and fixed-time signals. All-way stops are
 **D-10 — Signals must matter.**
 Signals must materially affect traffic. Tests must verify that vehicles do not run red lights and that signals and priority control produce measurably different results.
 *Affects:* `SIMULATION_SPEC.md`, `TESTING_QUALITY.md`.
+*Note:* Scoped by D-49: the no-red-light guarantee applies to Compliant drivers.
 
 **D-11 — Gridlock handling.**
 Detect and report gridlock. Never force vehicles through it.
@@ -242,6 +244,49 @@ D-29 is unchanged.
 
 ---
 
+## Driver behavior profile decisions (approved 2026-12-16)
+
+These decisions plan driver behavior profiles as proposed extensions after the original roadmap phases 00–13. The MVP is Phases 00–09 (`ROADMAP.md`). These decisions add no behavior to the original roadmap phases 00–13.
+
+**D-48 — Driver behavior profiles are planned after Phase 13; original roadmap phases 00–13 stay Compliant.**
+The original roadmap phases 00–13, which include the MVP (Phases 00–09), are preserved. Every driver in the original roadmap phases 00–13 is Compliant: drivers obey signals, priority, speed limits, and the lane rule of D-04, and all existing simulation guarantees hold. Phases 06–08 add only the architectural foundations that later profiles need: per-vehicle driver traits in the serializable state, order-independent seeded randomness, decision points that take trait parameters, and a driver behavior configuration that contains only the Compliant profile. Non-compliant behavior, profile presets, and their user interface are built in Phase 14 (D-52).
+*Rationale:* Adding the foundations early avoids restructuring the engine later, without adding behavior or scope to the original roadmap phases 00–13.
+*Affects:* `ROADMAP.md`, `SIMULATION_SPEC.md`, `ARCHITECTURE.md`, `PRODUCT_REQUIREMENTS.md`, `prompts/phases/06-simulation-core.md`, `prompts/phases/07-vehicles-intersections.md`, `prompts/phases/08-demand-rush-hour.md`, `prompts/phases/14-driver-behavior-profiles.md`.
+
+**D-49 — Red-light guarantee scoped to Compliant drivers.**
+Compliant drivers never enter an intersection on red, and tests keep verifying this (D-10). Explicitly configured non-compliant profiles (Phase 14) may run red lights. Signals must still measurably affect simulation outcomes, and the test that signal and priority control produce measurably different results is kept. D-10 otherwise stands.
+*Affects:* `SIMULATION_SPEC.md`, `TESTING_QUALITY.md`, `prompts/phases/07-vehicles-intersections.md`, `prompts/phases/14-driver-behavior-profiles.md`.
+
+**D-50 — Lane changes and motorcycle filtering: planned extension of D-04.**
+D-04 stays in force for Phases 00–13 and is not replaced globally. Lane changes, aggressive merging, and motorcycle filtering are a planned extension in Phase 15 (D-52). Before implementing them, Phase 15 must revisit D-04 and the invariants that depend on it (for example "vehicles never change lanes mid-road" in `SIMULATION_SPEC.md`), and record any change as a new decision.
+*Affects:* `ROADMAP.md`, `SIMULATION_SPEC.md`, `PRODUCT_REQUIREMENTS.md`, `prompts/phases/14-driver-behavior-profiles.md`, `prompts/phases/15-lane-changes-motorcycle-filtering.md`.
+
+**D-51 — No collisions; safety invariants always hold.**
+Collisions and vehicle overlaps are out of scope. Behavioral violations must never cause overlapping vehicles or unsafe occupation of an intersection conflict zone. The wrong-way, edge-boundary, and other existing safety invariants hold for every driver profile.
+*Affects:* `SIMULATION_SPEC.md`, `PRODUCT_REQUIREMENTS.md`, `TESTING_QUALITY.md`, `prompts/phases/07-vehicles-intersections.md`, `prompts/phases/14-driver-behavior-profiles.md`, `prompts/phases/15-lane-changes-motorcycle-filtering.md`.
+
+**D-52 — Proposed phases after Phase 13.**
+- Phase 14, Driver Behavior Profiles: speeding, red-light violations, rolling yields, intersection blocking, individual driver personalities, configurable distributions, presets, and violation metrics.
+- Phase 15, Lane Changes and Motorcycle Filtering: lane changing, aggressive merging, motorcycle filtering, and the road and vehicle model changes they require.
+
+Both phases are proposals: each still needs the usual approval before it starts.
+*Affects:* `ROADMAP.md`, `README.md`, `SIMULATION_SPEC.md`, `ARCHITECTURE.md`, `PRODUCT_REQUIREMENTS.md`, `prompts/phases/14-driver-behavior-profiles.md`, `prompts/phases/15-lane-changes-motorcycle-filtering.md`.
+
+**D-53 — Santo Domingo-inspired preset.**
+A regional preset inspired by traffic in Santo Domingo is introduced in Phase 15, together with motorcycle filtering. It uses a descriptive name such as "Dense mixed traffic — Santo Domingo-inspired". The interface makes clear that it is a stylized, configurable traffic pattern, not a representation of every driver in the Dominican Republic. Like every preset, it is a distribution of different drivers, not one behavior applied to all. It is never selected automatically based on the user's location or language.
+*Affects:* `ROADMAP.md`, `SIMULATION_SPEC.md`, `prompts/phases/14-driver-behavior-profiles.md`, `prompts/phases/15-lane-changes-motorcycle-filtering.md`.
+
+**D-54 — Determinism and testing requirements for driver behavior.**
+- The same seed and configuration produce reproducible results.
+- Seeking, saving, and loading preserve behavioral state (driver traits and any accumulated state such as waiting time).
+- A vehicle's random decisions do not depend on evaluation order or on other vehicles' random draws.
+- Compliant behavior preserves the baseline of the original roadmap phases 00–13.
+- Behavioral violations never cause vehicle overlaps or collisions (D-51).
+- Performance is benchmarked against the 1,000-vehicle, 60 fps target (D-18) and the 16× guarantee (D-34).
+*Affects:* `SIMULATION_SPEC.md`, `ARCHITECTURE.md`, `TESTING_QUALITY.md`, `prompts/phases/06-simulation-core.md`, `prompts/phases/08-demand-rush-hour.md`, `prompts/phases/14-driver-behavior-profiles.md`, `prompts/phases/15-lane-changes-motorcycle-filtering.md`.
+
+---
+
 ## Open questions
 
 Unresolved technical questions. Do not answer these by assumption; resolve them with evidence and record the outcome as a new decision.
@@ -290,3 +335,12 @@ Follow-up from the Phase 02 audit. The road tokens in `src/styles/tokens.css` ar
 
 **OQ-15 — Color-vision review of vehicle and congestion colors (Phase 09, before they are first rendered).**
 Follow-up from the Phase 02 audit. The contrast test checks congestion levels by brightness order only. A simulation of color-vision deficiency (Machado et al. 2009, CIE76 color difference, approximate) found weak pairs: with deuteranopia, `vehicle-1` and `vehicle-2` differ by about 3 (dark theme) and 6.5 (light theme); light-theme congestion `moderate` and `heavy` differ by 6.9, with a brightness ratio of only 1.31:1. With tritanopia, light `heavy` and `severe`, and dark `moderate` and `heavy`, differ by 9.4. Before vehicle and congestion colors are first rendered, they must receive a color-vision accessibility review. Color is still to be supplemented with patterns or shapes, so status never depends on color alone (`DESIGN_SYSTEM.md`). Phase 09 first renders moving vehicles and congestion and must complete this review before it does.
+
+**OQ-16 — Driver trait model and contextual rules (Phase 14).**
+Which traits each driver has (for example compliance, patience, accepted gap, speed factor), which driver types make up a distribution, and which context each violation depends on (for example waiting time, local congestion, time since a signal changed, conflicting traffic) are not decided. Phase 06 defines the trait record only as far as the Compliant profile needs it.
+
+**OQ-17 — Reproducibility across browsers (Phase 06).**
+D-54 requires reproducible results for the same seed and configuration. Whether that promise extends across browsers and devices is not decided. JavaScript's `Math` functions other than basic arithmetic and `Math.sqrt` may return slightly different results in different engines, which could make an exported project replay differently in another browser. Reproducibility within the same runtime, across continuous execution, seeking, saving, and loading, is mandatory regardless of this question (D-13, D-54).
+
+**OQ-18 — Lane-change and filtering model (Phase 15).**
+How lane changes, merging, and motorcycle filtering are modeled (for example lane-index changes between lane lists, and a simplified filtering lane beside stopped queues rather than full lateral positions) is not decided, nor how they interact with gridlock detection (OQ-11).

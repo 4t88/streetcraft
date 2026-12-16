@@ -55,7 +55,7 @@ streetcraft/
 ├── e2e/                       # Playwright browser tests
 ├── prompts/
 │   ├── MASTER_PROMPT.md
-│   └── phases/                # one scoped prompt per phase (00–13)
+│   └── phases/                # one scoped prompt per phase (00–13, plus proposed 14–15)
 ├── src/
 │   ├── app/                   # root component and app shell
 │   ├── components/            # reusable UI building blocks

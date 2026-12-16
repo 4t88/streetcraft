@@ -46,7 +46,7 @@ Streetcraft is a browser-based street network designer with a live traffic simul
 - Traffic demand varies by time of day.
 - Congestion emerges from capacity constraints rather than scripted visual effects.
 - Simulation can be paused, resumed, reset, and run at multiple speeds.
-- Controls for demand, vehicle mix, driver behavior, and signal policy where supported.
+- Controls for demand, vehicle mix, driver behavior, and signal policy where supported. In the original roadmap phases 00–13 every driver is Compliant; configurable driver behavior profiles are a proposed extension in Phase 14 (D-48).
 - Intersection control by priority or fixed-time signals; signals materially affect traffic (D-09, D-10).
 - Gridlock is detected and reported, never forced through, and does not pause the simulation automatically (D-11, D-12).
 - Metrics such as throughput, average travel time, queue length, and congestion.
@@ -86,7 +86,9 @@ Streetcraft is a browser-based street network designer with a live traffic simul
 - Monetization, advertising, or analytics.
 - Realistic 3D rendering.
 - Complex public transit, pedestrians, bicycles, emergency services, or freight unless added in a later approved phase.
-- Curved roads, bridges, and mid-road lane changes (D-04, D-15).
+- Curved roads, bridges, and mid-road lane changes (D-04, D-15). Lane changes and motorcycle filtering are a planned extension in Phase 15 (D-50).
+- Driver behavior profiles and rule violations (speeding, red-light violations, rolling yields, intersection blocking); planned for Phase 14 (D-48, D-52).
+- Vehicle collisions and overlaps. They remain out of scope in later phases too (D-51).
 - All-way stop intersections (D-09).
 - Editing on mobile; mobile is view-only (D-20).
 - An onboarding tutorial and sample maps beyond the single sample city (D-21).
