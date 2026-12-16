@@ -1,0 +1,10 @@
+# Generated files
+dist/
+coverage/
+playwright-report/
+test-results/
+blob-report/
+package-lock.json
+
+# Project documentation is reviewed prose; it is not reformatted automatically.
+*.md

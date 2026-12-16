@@ -47,18 +47,46 @@ Current contents:
 
 ```text
 streetcraft/
-├── CLAUDE.md          # instructions for Claude Code
-├── LICENSE            # GPL-3.0-only
+├── .github/workflows/ci.yml   # CI: typecheck, lint, format, tests, build, smoke test
+├── CLAUDE.md                  # instructions for Claude Code
+├── LICENSE                    # GPL-3.0-only
 ├── README.md
-├── docs/              # product, architecture, and process documentation
-└── prompts/
-    ├── MASTER_PROMPT.md
-    └── phases/        # one scoped prompt per phase (00–13)
+├── docs/                      # product, architecture, and process documentation
+├── e2e/                       # Playwright browser tests
+├── prompts/
+│   ├── MASTER_PROMPT.md
+│   └── phases/                # one scoped prompt per phase (00–13)
+├── src/
+│   ├── app/                   # root component
+│   ├── i18n/                  # i18next setup, typed keys, message catalogs
+│   │   └── locales/en/
+│   ├── test/                  # shared unit-test setup
+│   └── main.tsx               # application entry point
+├── index.html
+├── package.json
+└── (tool configs: ESLint, Prettier, TypeScript, Vite, Playwright, .nvmrc)
 ```
 
-Application source code has not been added yet; it arrives with Phase 01. The planned source layout is defined in one place, `docs/ARCHITECTURE.md` section 7. Folders are created only when a phase puts real files in them.
+The planned source layout is defined in one place, `docs/ARCHITECTURE.md` section 7. Folders are created only when a phase puts real files in them.
 
 The exact structure can change if Claude identifies a demonstrably better approach. Any structural change must be explained before implementation and recorded in `docs/DECISIONS.md`.
+
+## Development
+
+Requirements: Node 24 LTS (see `.nvmrc`) and npm.
+
+```sh
+npm ci                 # install exactly what package-lock.json specifies
+npm run dev            # start the development server
+npm run check          # typecheck, lint, format check, unit tests, production build
+npm run test:e2e       # build, serve, and run the Playwright smoke test (Chromium)
+```
+
+Other scripts: `build`, `preview`, `typecheck`, `lint`, `format`, `format:check`, `test`, `test:watch`.
+
+Before the first browser test run, install Chromium with `npx playwright install chromium`.
+
+All user-facing text lives in `src/i18n/locales/`; see `docs/I18N.md`. Deployment is described in `docs/DEPLOYMENT.md`.
 
 ## License
 

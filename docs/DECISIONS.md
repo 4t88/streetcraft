@@ -146,11 +146,14 @@ Include a Playwright browser smoke test in Phase 01 and run it in CI, starting w
 
 **D-29 — Accessibility linting.**
 Include `eslint-plugin-jsx-a11y`.
-*Affects:* `ARCHITECTURE.md`, `TESTING_QUALITY.md`.
+*Resolution (approved 2026-12-16):* `eslint-plugin-jsx-a11y` 6.10.2, the latest release, declares peer support only up to ESLint 9, so a normal install fails with ESLint 10. The project keeps ESLint 10 and installs the plugin through an npm `overrides` entry in `package.json` (`"eslint-plugin-jsx-a11y": { "eslint": "$eslint" }`). Its recommended rules apply to `src/**/*.tsx`.
+*Compatibility status:* **unofficial.** ESLint 10 is not officially supported by this plugin. In Phase 01 the combination was verified in the project: a clean `npm ci` succeeds without `--legacy-peer-deps`, and the rules catch representative violations (missing `alt`, anchor used as a button, click handler without keyboard support, static element with interaction, empty heading).
+*Maintenance:* if lint fails or behaves unexpectedly after an ESLint or plugin update, check this combination first. Remove the override once the plugin declares ESLint 10 support.
+*Affects:* `ARCHITECTURE.md`, `TESTING_QUALITY.md`, `package.json`, `eslint.config.js`.
 
 **D-30 — Hardcoded-string linting.**
 Include `eslint-plugin-i18next` if it is compatible with the project's ESLint version and maintained. Configure it to prevent hardcoded user-facing UI strings without unnecessarily restricting non-UI text (for example, identifiers, test files, and configuration).
-*Status:* Compatibility with the current ESLint major version must be verified when dependencies are installed in Phase 01. If it is incompatible, report this and propose an alternative instead of forcing it.
+*Status (verified 2026-12-16):* `eslint-plugin-i18next` 6.1.5 is included. It declares no ESLint peer range and works with ESLint 10 in the project; its latest release was June 2026. The rule `i18next/no-literal-string` runs in `jsx-only` mode on `src/**/*.tsx`, excluding test files. It flags JSX text, string literals inside JSX expressions, and user-facing attributes such as `alt`, `aria-label`, and `placeholder`, and ignores non-UI attributes such as `className`, `id`, `type`, `src`, and `data-testid`.
 *Affects:* `ARCHITECTURE.md`, `I18N.md`, `TESTING_QUALITY.md`.
 
 **D-31 — Node version.**
@@ -193,6 +196,12 @@ Support the latest two versions of Chrome, Edge, Firefox, and Safari.
 **D-39 — Phase assignments for modes and sample city.**
 Design/Run modes (D-14) and the single sample city (D-21) are delivered in Phase 09, when the engine is connected to the UI.
 *Affects:* `ROADMAP.md`, `prompts/phases/09-simulation-ui.md`.
+
+**D-40 — TypeScript version.**
+Use TypeScript `~6.0.3` (6.0 patch releases only), not TypeScript 7.
+*Rationale:* type-aware linting through `typescript-eslint` 8.76 supports TypeScript `>=4.8.4 <6.1.0`. TypeScript 7.0 is outside that range.
+*Maintenance:* revisit when `typescript-eslint` supports a newer TypeScript; upgrading requires a new decision.
+*Affects:* `package.json`, `ARCHITECTURE.md`.
 
 ---
 

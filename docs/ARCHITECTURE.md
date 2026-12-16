@@ -5,7 +5,7 @@
 The stack below is approved in `docs/DECISIONS.md`. Changing it requires a new recorded decision.
 
 - Vite + React single-page application (D-01)
-- React + TypeScript strict mode
+- React + TypeScript strict mode, TypeScript `~6.0.3` (D-40)
 - Tailwind CSS for layout and utility styling, with CSS variables for design tokens (D-01; introduced in Phase 02, D-36)
 - PixiJS for high-performance 2D map and vehicle rendering, or Canvas 2D if a small prototype proves it sufficient (decided in Phase 03, OQ-05)
 - Zustand for UI/editor state; simulation state must remain in the simulation engine, not in React component state
@@ -13,7 +13,7 @@ The stack below is approved in `docs/DECISIONS.md`. Changing it requires a new r
 - i18next + react-i18next for localization (D-26)
 - Vitest for unit tests
 - Playwright for browser-level tests (Chromium from Phase 01, D-28)
-- ESLint + Prettier, with `eslint-plugin-jsx-a11y` (D-29) and `eslint-plugin-i18next` if compatible (D-30)
+- ESLint 10 + Prettier, with `eslint-plugin-i18next` (D-30) and `eslint-plugin-jsx-a11y` (D-29). jsx-a11y runs on ESLint 10 through an npm override, an unofficial compatibility combination; see D-29.
 - Node 24 LTS and npm with a committed lockfile (D-31)
 - Vercel for deployment, as a static site
 
@@ -128,6 +128,7 @@ src/
     locales/    # bundled message catalogs, one folder per locale
   workers/
   styles/
+  test/         # shared unit-test setup
 e2e/            # Playwright browser tests
 ```
 
