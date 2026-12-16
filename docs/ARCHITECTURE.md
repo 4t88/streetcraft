@@ -73,10 +73,12 @@ The exact timestep and performance budget must be validated through benchmarks r
 - `RoadNode`: id, x, y, nodeKind, connectedRoadIds.
 - `RoadEdge`: id, fromNodeId, toNodeId, lanesPerDirection (1–2), oneWay, roadClass (`local` | `arterial`), length. A straight segment between grid-snapped endpoints (D-15). Speed limit is derived from road class (Local 40 km/h, Arterial 60 km/h) and is not stored per edge (D-16, D-35).
 - `Intersection`: derived or explicitly modeled node with control policy: priority control or fixed-time signals (D-09). Crossing roads always create an intersection; there are no bridges (D-15).
-- `Vehicle`: id, originNodeId, destinationNodeId, currentEdgeId, lane, progress, speed, route, vehicleClass. The lane is chosen on entering a road and does not change mid-road (D-04).
+- `Vehicle`: id, originNodeId, destinationNodeId, currentEdgeId, lane, progress, speed, route, vehicleClass, driver traits. The lane is chosen on entering a road and does not change mid-road (D-04). Driver traits are fixed for the trip; in the original roadmap phases 00–13 every vehicle has the Compliant traits (D-48).
 - `DemandZone`: id, kind (`residential` | `commercial`), attached road node id, trip weight (D-08).
 - `DemandProfile`: time intervals, zone weights, vehicle rate, vehicle mix. The default profile has morning and evening peaks (D-08).
-- `SimulationConfig`: seed, timestep, demand multiplier, driver behavior, signal policy.
+- `SimulationConfig`: seed, timestep, demand multiplier, driver behavior, signal policy. In Phases 00–13 the driver behavior configuration contains only the Compliant profile; configurable profiles are planned for Phase 14 (D-48, D-52).
+
+Seeded randomness must not depend on evaluation order: a vehicle's random decisions must not change when other vehicles are added, removed, or processed in a different order (D-54).
 - `SimulationMetrics`: throughput, mean travel time, queue length, congestion, active vehicles.
 
 Do not store redundant topology if it can be derived safely. Document coordinate units and graph invariants.

@@ -9,9 +9,10 @@ This is an approval-gated project. Read the project docs and inspect the current
 ## TASK
 Implement configurable origin/destination demand between residential and commercial demand zones (D-08), deterministic spawning, vehicle mix if supported, and a daily demand curve with distinct morning and evening peaks. Expose validated simulation parameters.
 
-Applicable decisions (`docs/DECISIONS.md`): D-08.
+Applicable decisions (`docs/DECISIONS.md`): D-08, D-48, D-54.
 - Demand comes from residential and commercial zones attached to road nodes, with adjustable trip weights; the default daily profile has morning and evening peaks (D-08).
 - Help define the reference benchmark network for D-34 (OQ-02).
+- Foundations for later driver behavior profiles (D-48, D-54): assign each spawned vehicle its driver traits from the driver behavior configuration, which contains only the Compliant profile, using the order-independent seeded randomness from Phase 06. Add no other profiles, presets, or controls.
 
 ## CONSTRAINTS
 - Do not implement later phases.

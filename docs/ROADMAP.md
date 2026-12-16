@@ -19,6 +19,17 @@ Work through these phases in order. Each phase has a dedicated prompt in `prompt
 | 12 | Accessibility, polish and performance | QA, responsive refinement, optimization |
 | 13 | Release and deployment | Production checks, Vercel, documentation |
 
+## Proposed phases after Phase 13
+
+These phases are proposed extensions after the original roadmap phases 00–13 (D-48, D-52). They are not part of the MVP (Phases 00–09) or of the original roadmap. Each needs the usual approval before it starts, and none of their behavior is built in the original roadmap phases 00–13, where every driver is Compliant.
+
+| Phase | Name | Outcome |
+|---|---|---|
+| 14 | Driver behavior profiles | Speeding, red-light violations, rolling yields, intersection blocking, individual driver personalities, configurable distributions, presets, violation metrics |
+| 15 | Lane changes and motorcycle filtering | Lane changing, aggressive merging, motorcycle filtering, road and vehicle model changes, Santo Domingo-inspired preset (D-50, D-53) |
+
+Phases 06–08 add only the architectural foundations for these phases (D-48).
+
 ## Phase approval rule
 
 At the end of each phase, stop. Return the implementation report and wait for the user to approve the next phase. If acceptance criteria are not met, fix the current phase before moving forward.
