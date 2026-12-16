@@ -39,6 +39,7 @@ Display shortcuts in tooltips and a help panel.
 - Sliders and custom controls must be keyboard operable and labeled.
 - Announce important simulation state changes without flooding screen readers.
 - Provide a non-canvas accessible control path for essential actions and settings.
+- Every form control and icon-only button has an accessible name. This is enforced by required component props, name-based component tests, and axe scans in the browser (D-47).
 
 ## 4. Responsive strategy
 

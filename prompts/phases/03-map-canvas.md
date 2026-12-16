@@ -13,6 +13,7 @@ Applicable decisions (`docs/DECISIONS.md`): D-15, D-17, D-18, D-19.
 - Space + drag pans (D-17).
 - The grid supports grid-snapped road endpoints in Phase 04 (D-15).
 - Choose the renderer (PixiJS or Canvas 2D) by a minimal evaluation against D-18 and D-19, and record the result in `docs/DECISIONS.md` (OQ-05).
+- The map background uses the `map-bg` token. Road contrast against it is still open (OQ-14): any change to `map-bg` here must keep a 3:1 road contrast achievable in Phase 04 and be checked by the token test.
 
 ## CONSTRAINTS
 - Do not implement later phases.

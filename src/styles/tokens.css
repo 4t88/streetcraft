@@ -1,0 +1,133 @@
+/*
+ * Streetcraft design tokens (D-42, D-43).
+ *
+ * Light values live in the @theme block; dark values override the same
+ * variables under [data-theme='dark']. Components use semantic Tailwind
+ * utilities generated from these variables (bg-surface, text-fg, ...) and
+ * never hardcode colors.
+ *
+ * Contrast expectations, enforced by src/styles/tokens.test.ts:
+ *   - Text (fg, fg-secondary, fg-muted) on bg, surface, and panel: at least 4.5:1.
+ *   - on-accent text on accent and accent-hover: at least 4.5:1.
+ *   - Accent, focus ring, and strong control borders against bg and surface:
+ *     at least 3:1.
+ *   - Map overlays (vehicles, congestion levels) against the road surface, and
+ *     selection / placement preview / invalid against the map background:
+ *     at least 3:1.
+ *   - Congestion levels differ in brightness as well as hue, so they remain
+ *     distinguishable without color vision. Brightness alone is not enough for
+ *     status: later phases pair these colors with shapes or patterns.
+ */
+
+@theme static {
+  /* Typography: system sans-serif stack, no font download (D-43). */
+  --font-sans:
+    system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial,
+    'Noto Sans', sans-serif;
+
+  /* Shape */
+  --radius-control: 0.5rem;
+  --radius-panel: 0.75rem;
+
+  /* Interface: surfaces and borders */
+  --color-bg: #f3f6f9;
+  --color-surface: #ffffff;
+  --color-panel: #e9eef3;
+  --color-line: #cfd7df;
+  --color-line-strong: #6f7d8b;
+
+  /* Interface: text */
+  --color-fg: #121c26;
+  --color-fg-secondary: #3d4b59;
+  --color-fg-muted: #566573;
+
+  /* Interface: accent and focus */
+  --color-accent: #0a6a84;
+  --color-accent-hover: #08566c;
+  --color-on-accent: #ffffff;
+  --color-focus: #0a5fa8;
+
+  /* Map */
+  --color-map-bg: #e6ecf1;
+  --color-road: #c3ccd5;
+  --color-road-edge: #7d8996;
+  --color-junction: #d6dde4;
+
+  /*
+   * Vehicle categories. The names are neutral placeholders: vehicle classes
+   * are decided in Phase 07/08.
+   */
+  --color-vehicle-1: #1c5f8a;
+  --color-vehicle-2: #7a4a9e;
+  --color-vehicle-3: #8a5a00;
+
+  /* Congestion levels, from free flow to severe (brightness-ordered). */
+  --color-congestion-free: #13799a;
+  --color-congestion-moderate: #73590e;
+  --color-congestion-heavy: #7c370f;
+  --color-congestion-severe: #6b0d2d;
+
+  /* Editing feedback */
+  --color-selection: #0a5fa8;
+  --color-preview: #0a6a84;
+  --color-invalid: #b3261e;
+}
+
+[data-theme='dark'] {
+  --color-bg: #0e151c;
+  --color-surface: #16202a;
+  --color-panel: #1b2733;
+  --color-line: #2c3a48;
+  --color-line-strong: #7d8e9e;
+
+  --color-fg: #e8eef4;
+  --color-fg-secondary: #b9c5d1;
+  --color-fg-muted: #97a5b3;
+
+  --color-accent: #5cc4dc;
+  --color-accent-hover: #86d6e8;
+  --color-on-accent: #06212a;
+  --color-focus: #8fd8ea;
+
+  --color-map-bg: #111a22;
+  --color-road: #47535f;
+  --color-road-edge: #2b353f;
+  --color-junction: #56636f;
+
+  --color-vehicle-1: #6cb4ee;
+  --color-vehicle-2: #c49bf0;
+  --color-vehicle-3: #e0b24a;
+
+  --color-congestion-free: #19b0e2;
+  --color-congestion-moderate: #d7b118;
+  --color-congestion-heavy: #f5bda1;
+  --color-congestion-severe: #fad2e0;
+
+  --color-selection: #7cc0ff;
+  --color-preview: #5cc4dc;
+  --color-invalid: #ff8a80;
+}
+
+/* Native form controls and scrollbars follow the theme. */
+:root {
+  color-scheme: light;
+}
+[data-theme='dark'] {
+  color-scheme: dark;
+}
+
+/*
+ * Motion durations. They drop to zero when the operating system asks for
+ * reduced motion (DESIGN_SYSTEM.md section 6). A reduced-motion preference
+ * inside the app arrives in Phase 11.
+ */
+:root {
+  --duration-fast: 120ms;
+  --duration-base: 200ms;
+}
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration-fast: 0ms;
+    --duration-base: 0ms;
+  }
+}

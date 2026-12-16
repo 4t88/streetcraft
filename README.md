@@ -57,11 +57,16 @@ streetcraft/
 │   ├── MASTER_PROMPT.md
 │   └── phases/                # one scoped prompt per phase (00–13)
 ├── src/
-│   ├── app/                   # root component
+│   ├── app/                   # root component and app shell
+│   ├── components/            # reusable UI building blocks
+│   ├── features/settings/theme/  # theme switcher and store
 │   ├── i18n/                  # i18next setup, typed keys, message catalogs
 │   │   └── locales/en/
-│   ├── test/                  # shared unit-test setup
+│   ├── persistence/           # local preferences storage
+│   ├── styles/                # design tokens and Tailwind entry
+│   ├── test/                  # shared unit-test helpers
 │   └── main.tsx               # application entry point
+├── public/                    # static assets (favicon)
 ├── index.html
 ├── package.json
 └── (tool configs: ESLint, Prettier, TypeScript, Vite, Playwright, .nvmrc)
@@ -79,7 +84,7 @@ Requirements: Node 24 LTS (see `.nvmrc`) and npm.
 npm ci                 # install exactly what package-lock.json specifies
 npm run dev            # start the development server
 npm run check          # typecheck, lint, format check, unit tests, production build
-npm run test:e2e       # build, serve, and run the Playwright smoke test (Chromium)
+npm run test:e2e       # build, serve, and run the Playwright tests in Chromium (smoke, theme, layout, accessibility)
 ```
 
 Other scripts: `build`, `preview`, `typecheck`, `lint`, `format`, `format:check`, `test`, `test:watch`.

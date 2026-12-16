@@ -16,6 +16,7 @@ Applicable decisions (`docs/DECISIONS.md`): D-06, D-07, D-11, D-12, D-14, D-17, 
 - Ship the single sample city (D-21, D-39).
 - Measure performance against D-18 and run the D-34 benchmark; report the results as measured.
 - Open questions to resolve or keep open with evidence: OQ-04, OQ-08, OQ-10.
+- Complete the color-vision accessibility review of vehicle and congestion colors (OQ-15) before they are first rendered, and supplement color with patterns or shapes so status never depends on color alone.
 
 ## CONSTRAINTS
 - Do not implement later phases.

@@ -1,41 +1,55 @@
-import { render, screen } from '@testing-library/react';
-import { I18nextProvider } from 'react-i18next';
+import { screen, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import { createI18n } from '../i18n';
 import en from '../i18n/locales/en/common.json';
+import { renderWithProviders } from '../test/renderWithProviders';
 import { App } from './App';
 
-function renderApp() {
-  return render(
-    <I18nextProvider i18n={createI18n()}>
-      <App />
-    </I18nextProvider>,
-  );
-}
+describe('App shell', () => {
+  it('has a banner with the product name as the only level-1 heading', () => {
+    renderWithProviders(<App />);
 
-describe('App', () => {
-  it('renders a main landmark with the product name as its only heading', () => {
-    renderApp();
+    const banner = screen.getByRole('banner');
+    expect(
+      within(banner).getByRole('heading', { level: 1, name: en.app.name }),
+    ).toBeInTheDocument();
+    expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
+  });
+
+  it('has a main landmark containing a clearly labeled map placeholder', () => {
+    renderWithProviders(<App />);
 
     const main = screen.getByRole('main');
-    expect(main).toBeInTheDocument();
+    const map = within(main).getByRole('region', { name: en.shell.mapTitle });
+    expect(map).toHaveTextContent(en.shell.mapPlaceholder);
+    expect(within(map).getByText(en.app.tagline)).toBeInTheDocument();
+  });
+
+  it('offers the theme switcher in the banner', () => {
+    renderWithProviders(<App />);
+
+    const banner = screen.getByRole('banner');
     expect(
-      screen.getByRole('heading', { level: 1, name: en.app.name }),
+      within(banner).getByRole('group', { name: en.theme.legend }),
     ).toBeInTheDocument();
-    expect(screen.getAllByRole('heading')).toHaveLength(1);
   });
 
-  it('takes its text from the English catalog', () => {
-    renderApp();
+  it('has no controls other than the theme switcher', () => {
+    renderWithProviders(<App />);
 
-    expect(screen.getByText(en.app.tagline)).toBeInTheDocument();
-  });
-
-  it('renders no interactive controls in the Phase 01 shell', () => {
-    renderApp();
-
+    // Only real, working controls exist: three theme radios and nothing else.
+    expect(screen.getAllByRole('radio')).toHaveLength(3);
     expect(screen.queryAllByRole('button')).toHaveLength(0);
     expect(screen.queryAllByRole('link')).toHaveLength(0);
     expect(screen.queryAllByRole('textbox')).toHaveLength(0);
+    expect(screen.queryAllByRole('slider')).toHaveLength(0);
+    expect(screen.queryAllByRole('checkbox')).toHaveLength(0);
+  });
+
+  it('does not contain empty toolbars, inspectors, or timelines', () => {
+    renderWithProviders(<App />);
+
+    expect(screen.queryAllByRole('toolbar')).toHaveLength(0);
+    expect(screen.queryAllByRole('complementary')).toHaveLength(0);
+    expect(screen.queryAllByRole('navigation')).toHaveLength(0);
   });
 });

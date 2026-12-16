@@ -3,5 +3,15 @@
     "name": "Streetcraft",
     "documentTitle": "Streetcraft",
     "tagline": "Design a street network and watch traffic move through a simulated day."
+  },
+  "shell": {
+    "mapTitle": "Map canvas",
+    "mapPlaceholder": "Placeholder: the street map will appear here in a later phase."
+  },
+  "theme": {
+    "legend": "Color theme",
+    "light": "Light",
+    "dark": "Dark",
+    "system": "System"
   }
 }

@@ -29,7 +29,32 @@ Define CSS custom properties for:
 
 Do not hardcode colors throughout components. Include semantic tokens and document contrast expectations.
 
+### Implementation (Phase 02)
+
+Tokens are defined in `src/styles/tokens.css`, which is the source of truth for every value. Light values live in an `@theme static` block; dark values override the same variables under `[data-theme='dark']`. Tailwind utilities (`bg-surface`, `text-fg`, `border-line`, ...) are generated from them, and components use only these utilities, never literal colors.
+
+Palette direction (D-42): a cool neutral light theme, a restrained deep teal-blue accent, a blue-slate dark theme, neutral road grays, and a colorblind-aware congestion palette.
+
+The tokens are: `bg`, `surface`, `panel`, `line`, `line-strong` (surfaces and borders); `fg`, `fg-secondary`, `fg-muted` (text); `accent`, `accent-hover`, `on-accent`, `focus` (accent and focus ring); `map-bg`, `road`, `road-edge`, `junction` (map); `vehicle-1` to `vehicle-3`; `congestion-free`, `congestion-moderate`, `congestion-heavy`, `congestion-severe`; and `selection`, `preview`, `invalid` (editing feedback). The vehicle token names are neutral placeholders until vehicle classes are decided (Phase 07/08).
+
+**Contrast expectations**, checked for both themes by `src/styles/tokens.test.ts`:
+
+| Pair | Minimum |
+|---|---|
+| `fg`, `fg-secondary`, `fg-muted` on `bg`, `surface`, `panel` | 4.5:1 |
+| `on-accent` on `accent` and `accent-hover` | 4.5:1 |
+| `accent`, `focus`, `line-strong` against `bg` and `surface` (`focus` also against `panel` and `map-bg`) | 3:1 |
+| `vehicle-*` and `congestion-*` against `road` | 3:1 |
+| `selection`, `preview`, `invalid` against `map-bg` | 3:1 |
+| Adjacent congestion levels | 1.2:1, in one brightness direction |
+
+The congestion test checks brightness ordering, not a full color-vision-deficiency simulation. Status must never rely on color alone: later phases pair these colors with shapes or patterns, and the final congestion visualization is validated in Phase 09.
+
 ## 4. Layout
+
+Breakpoints (D-46): mobile below 768 px, tablet 768-1023 px, desktop 1024 px and above. They match Tailwind's `md` and `lg`. Controls are 44 px touch targets below desktop and compact on desktop.
+
+Phase 02 implements only the top bar and a labeled map placeholder. The tool rail, inspector, and timeline below are added by the phases that give them content; they are not shown empty.
 
 Desktop:
 - Main map canvas occupies the majority of the viewport.
@@ -49,7 +74,9 @@ Mobile:
 
 ## 5. Components
 
-Build reusable components:
+Components are built in the phase that first uses them (D-41). Phase 02 builds `Button`, `IconButton`, `SegmentedControl`, `VisuallyHidden`, and `Panel` in `src/components/`; the rest of this list is built later. Whether to adopt a component library for Dialog, Popover, Tooltip, and Slider is undecided (OQ-13).
+
+The full list:
 - Button, IconButton, Toggle, SegmentedControl, Slider
 - Toolbar, ToolButton, Tooltip
 - Panel, Popover, Dialog, Drawer
@@ -60,17 +87,19 @@ Build reusable components:
 
 Use accessible labels and keyboard focus states. Icons should be consistent and should not rely on color alone.
 
+Accessible names are required props: `Button` takes its visible text, `IconButton` a `label`, `SegmentedControl` a `legend` and option labels, and `Panel` a `title`. A control without a name does not type-check (D-47). Icons come from `lucide-react` (D-44), are decorative (`aria-hidden`), and are imported one by one so only the icons in use are bundled.
+
 ## 6. Motion
 
 - Short, subtle UI transitions.
 - Smooth vehicle movement from interpolated simulation state.
-- Respect `prefers-reduced-motion`.
+- Respect `prefers-reduced-motion`. Implemented: motion durations are tokens that become `0ms` under the OS setting, and a global rule removes transitions and smooth scrolling. The in-app reduced-motion preference arrives in Phase 11.
 - Do not use motion to hide state changes or delay controls.
 - Provide a reduced-motion mode in preferences.
 
 ## 7. Typography
 
-Use a highly legible sans-serif system or a carefully selected open-license font. Use a small, consistent type scale. Avoid excessive weights and oversized headings in the editor.
+Use the system sans-serif font stack (D-43); no font is downloaded. Use a small, consistent type scale: the Tailwind sizes `text-sm`, `text-base`, and `text-lg`. Avoid excessive weights and oversized headings in the editor.
 
 ## 8. Visual QA
 

@@ -9,6 +9,7 @@ Before each phase is marked complete:
 - Unit tests relevant to changed modules
 - Production build
 - Playwright browser smoke test (Chromium, from Phase 01, D-28)
+- Automated accessibility scan with `@axe-core/playwright`: WCAG 2.x A/AA rules, both themes, mobile, tablet, and desktop sizes (from Phase 02, D-47)
 - Browser tests for affected user journeys where practical
 
 ## 2. Unit tests
@@ -45,6 +46,8 @@ Prioritize:
 ## 4. End-to-end tests
 
 Use Playwright for critical user journeys. Avoid brittle tests based on exact animation timing; assert state and behavior.
+
+Accessibility (D-47): `jsx-a11y` does not catch unlabeled form controls, and its opt-in `control-has-associated-label` rule is not used because it flags correctly labeled inputs and misses unlabeled `<select>` elements. Component tests therefore find controls by accessible name, accessible names are required props, and axe scans the rendered page. From Phase 02 every new interactive control must be covered by a name-based test and by the axe scan.
 
 Browser coverage (D-28, D-38):
 - Phase 01: a smoke test in Chromium, run locally and in CI.

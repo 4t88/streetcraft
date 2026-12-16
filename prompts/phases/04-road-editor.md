@@ -14,6 +14,7 @@ Applicable decisions (`docs/DECISIONS.md`): D-15, D-16, D-35, D-20.
 - Straight segments with grid-snapped endpoints at any angle; 1–2 lanes per direction; one-way roads; automatic intersections at crossings; no bridges (D-15).
 - Road classes Local (40 km/h) and Arterial (60 km/h); speed limit and priority derive from class; right-hand traffic (D-16, D-35).
 - Resolve how off-grid crossing points are handled (OQ-12) before implementing crossings, and record the decision.
+- Resolve road color contrast against the map (OQ-14) before roads are first rendered: adjust the road tokens or record a documented alternative, and add the chosen pairs to the token contrast test.
 - Editing is desktop and tablet only; mobile is view-only (D-20).
 
 ## CONSTRAINTS
