@@ -9,6 +9,13 @@ This is an approval-gated project. Read the project docs and inspect the current
 ## TASK
 Implement the typed road graph, snapping, road drawing, connecting, selecting, deleting, validation feedback, and undo/redo. Add tests for graph invariants. Keep simulation out of scope.
 
+Applicable decisions (`docs/DECISIONS.md`): D-15, D-16, D-35, D-20.
+- This phase builds the editor as it operates in Design mode. The formal Design/Run mode system, mode switching, the edit-during-run confirmation, and simulation integration are introduced in Phase 09 (D-14, D-39). Do not add simulation controls or mode-switching behavior here.
+- Straight segments with grid-snapped endpoints at any angle; 1–2 lanes per direction; one-way roads; automatic intersections at crossings; no bridges (D-15).
+- Road classes Local (40 km/h) and Arterial (60 km/h); speed limit and priority derive from class; right-hand traffic (D-16, D-35).
+- Resolve how off-grid crossing points are handled (OQ-12) before implementing crossings, and record the decision.
+- Editing is desktop and tablet only; mobile is view-only (D-20).
+
 ## CONSTRAINTS
 - Do not implement later phases.
 - Do not change the approved architecture silently.

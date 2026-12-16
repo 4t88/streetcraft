@@ -9,6 +9,10 @@ This is an approval-gated project. Read the project docs and inspect the current
 ## TASK
 Prepare production release: GitHub Actions checks, Vercel configuration, metadata, error states, README/user guide, project format docs, and final smoke tests. Do not add analytics or accounts.
 
+Applicable decisions (`docs/DECISIONS.md`): D-02, D-03, D-23, D-31, D-32.
+- Spanish must be complete before the first public release (D-23).
+- Deploy from `vysterical/streetcraft` through pull requests into `main`; nothing is pushed without explicit permission (D-02, D-32).
+
 ## CONSTRAINTS
 - Do not implement later phases.
 - Do not change the approved architecture silently.

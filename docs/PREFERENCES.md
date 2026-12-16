@@ -24,7 +24,7 @@ Theme must apply consistently to menus, dialogs, tooltips, panels, map overlays,
 - Default traffic demand
 - Default daily demand profile
 - Vehicle mix
-- Preferred intersection policy, if supported
+- Preferred intersection policy: priority control or fixed-time signals (D-09)
 
 ## 4. Persistence
 

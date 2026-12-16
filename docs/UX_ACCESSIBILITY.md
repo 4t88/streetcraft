@@ -21,7 +21,9 @@ Suggested shortcuts, subject to conflict checks:
 - `Ctrl/Cmd + Z`: undo
 - `Ctrl/Cmd + Shift + Z`: redo
 - `+` / `-`: zoom
-- `Space`: play/pause only when focus is not in a text input
+- `P`: play/pause, only when focus is not in a text input (D-17)
+
+Space is reserved for Space + drag panning (D-17), so it is not used for play/pause. A shortcut for switching between Design and Run modes is not yet chosen (OQ-10).
 
 Display shortcuts in tooltips and a help panel.
 
@@ -40,9 +42,11 @@ Display shortcuts in tooltips and a help panel.
 
 ## 4. Responsive strategy
 
-Desktop is the primary editing target. Tablet should support core editing with adaptive panels. Mobile should prioritize viewing and basic controls; do not promise full precision editing until tested.
+Desktop is the primary editing target. Tablet should support core editing with adaptive panels. Mobile is view-only in v1 (D-20): users can view and navigate the map but cannot edit. Do not promise editing on mobile.
 
 ## 5. Onboarding
+
+**Deferred beyond the MVP (D-21).** The guided tutorial below is kept as the intended design for a later approved phase. Until then, the editor's empty-state hints and tooltips must make primary actions discoverable on their own.
 
 Provide a short optional guided first-run flow:
 1. Draw a road.

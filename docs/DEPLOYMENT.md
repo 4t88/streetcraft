@@ -2,26 +2,27 @@
 
 ## 1. Repository
 
-- Create a GitHub repository for Streetcraft.
+- The repository is `vysterical/streetcraft` on GitHub, licensed `GPL-3.0-only` (D-02, D-37). Do not create a new repository or change the license.
 - Use `main` as the production branch.
 - Use feature branches for phase work.
 - Commit in small, reviewable units.
 - Do not commit `.env`, credentials, build output, or local cache files.
-- Add a useful `.gitignore`, license decision, and contribution notes before public release.
+- Add a useful `.gitignore` and contribution notes before public release. The license is already decided: `GPL-3.0-only` (D-02, D-37), also used as the `license` field in `package.json`.
 
 ## 2. Branch workflow
 
-Suggested:
 - `main`: production-ready
-- `feat/<short-name>`: feature work
+- `feat/<short-name>`: feature work; one branch per phase, for example `feat/phase-01-foundation` (D-32)
 - `fix/<short-name>`: fixes
 
-Each phase should end with a reviewable commit or pull request. Avoid mixing unrelated phases in one commit.
+Each phase ends with a pull request into `main`. Never commit directly to `main`. Nothing is pushed and no pull request is opened without the user's explicit permission (D-32). Avoid mixing unrelated phases in one commit.
 
 ## 3. Vercel
 
 - Import the GitHub repository into Vercel.
-- Use the detected Next.js build settings unless the project requires otherwise.
+- Use the Vite framework preset: build command `npm run build`, output directory `dist`, install command `npm ci`.
+- Vercel selects the Node version from the `engines` field in `package.json` (Node 24, D-31).
+- The app is a static single-page application. No server functions are needed. Add SPA rewrites only if client-side routing is introduced.
 - Enable preview deployments for pull requests.
 - Production deploys from `main`.
 - Configure environment variables only when needed.
@@ -31,13 +32,14 @@ Each phase should end with a reviewable commit or pull request. Avoid mixing unr
 ## 4. CI
 
 GitHub Actions should run:
-- Install with lockfile
+- Install with lockfile (`npm ci`), on the Node version in `.nvmrc`
 - Typecheck
 - Lint
+- Format check
 - Unit tests
 - Production build
-
-Add Playwright smoke tests when stable and affordable.
+- Playwright smoke test in Chromium (from Phase 01, D-28)
+- Translation completeness check (from Phase 11, D-25)
 
 ## 5. Deployment checks
 

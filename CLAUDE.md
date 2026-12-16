@@ -8,13 +8,15 @@ Act as a principal product engineer, simulation/gameplay engineer, interaction d
 
 Before coding, read:
 - `README.md`
+- `docs/DECISIONS.md`
 - `docs/PRODUCT_REQUIREMENTS.md`
 - `docs/ARCHITECTURE.md`
 - `docs/DESIGN_SYSTEM.md`
 - `docs/ROADMAP.md`
+- `docs/APPROVAL_PROTOCOL.md`
 - The specification relevant to the current phase
 
-If instructions conflict, prioritize: explicit user approval and current phase scope > this file > detailed specifications > your assumptions.
+If instructions conflict, prioritize: explicit user approval (including decisions recorded in `docs/DECISIONS.md`) and current phase scope > this file > detailed specifications > your assumptions. When a specification conflicts with a recorded decision, follow the decision and point out the conflict.
 
 ## Product direction
 
@@ -61,6 +63,13 @@ After implementation, report:
 8. Any decisions needed from the user.
 
 Stop after the phase. Do not begin the next phase until the user explicitly approves it.
+
+## Git workflow
+
+- Work on one feature branch per phase (for example `feat/phase-01-foundation`) and merge into `main` through a pull request.
+- Never commit directly to `main`.
+- Do not push or open a pull request without the user's explicit permission.
+- Record new architecture decisions and tradeoffs in `docs/DECISIONS.md`.
 
 ## Code quality
 

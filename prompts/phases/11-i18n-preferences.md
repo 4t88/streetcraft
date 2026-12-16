@@ -7,7 +7,11 @@ Act as the senior engineer responsible for this phase of Streetcraft. Follow `CL
 This is an approval-gated project. Read the project docs and inspect the current repository before making changes. The current phase is the only authorized scope.
 
 ## TASK
-Implement English and Spanish complete message catalogs, locale switching, locale-aware formatting, theme/language persistence, reduced motion, and simulation defaults. Prepare expansion-ready locale structure and RTL-safe layout primitives.
+Complete the Spanish message catalog to match the existing English catalog, and implement locale switching, the translation completeness check in CI, locale-aware formatting, theme/language persistence, reduced motion, and simulation defaults. Prepare expansion-ready locale structure and RTL-safe layout primitives.
+
+Applicable decisions (`docs/DECISIONS.md`): D-22, D-23, D-25, D-26, D-27.
+- The English catalog and i18n system exist from Phase 01; this phase completes Spanish, adds locale switching, and adds the translation completeness check to CI (D-25).
+- Use i18next's native pluralization with `Intl.PluralRules`; no ICU compatibility (D-27).
 
 ## CONSTRAINTS
 - Do not implement later phases.

@@ -7,7 +7,11 @@ Act as the senior engineer responsible for this phase of Streetcraft. Follow `CL
 This is an approval-gated project. Read the project docs and inspect the current repository before making changes. The current phase is the only authorized scope.
 
 ## TASK
-Implement simulated-day timeline, time labels, morning/evening peak markers, playback speed, replay, and scrubbing only if snapshot/replay is reliable. If arbitrary seeking is deferred, communicate restart-and-replay behavior honestly.
+Implement simulated-day timeline, time labels, morning/evening peak markers, playback speed, replay, and seeking that restores deterministic states from saved snapshots plus replay (D-13).
+
+Applicable decisions (`docs/DECISIONS.md`): D-06, D-07, D-13, D-34.
+- Timelapse speeds 16×–60×; 16× guaranteed by the D-34 benchmark, 60× best-effort; display the actual achieved speed; never change the timestep or skip steps (D-06, D-07).
+- Decide the snapshot interval and storage budget (OQ-07).
 
 ## CONSTRAINTS
 - Do not implement later phases.
@@ -19,7 +23,7 @@ Implement simulated-day timeline, time labels, morning/evening peak markers, pla
 - If a critical decision is missing, stop and ask rather than guessing.
 
 ## ACCEPTANCE CRITERIA
-Timeline matches simulation clock; peak markers match demand profile; replay is deterministic; seeking never displays fabricated state; controls are accessible.
+Timeline matches simulation clock; peak markers match demand profile; replay is deterministic; seeking never displays fabricated state; seeking to any time produces exactly the same state as running continuously to that time (D-13); controls are accessible.
 
 ## REQUIRED RESPONSE FORMAT
 1. Phase objective and scope confirmation

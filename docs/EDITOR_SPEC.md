@@ -9,18 +9,21 @@ Use world/map coordinates independent of viewport pixels. Define grid spacing in
 1. Select / inspect
 2. Draw road
 3. Erase road
-4. Pan (also via spacebar + drag)
+4. Pan (also via spacebar + drag, D-17)
 5. Optional road extension / node connection tool if it improves clarity
 
 Avoid tool overload in the first release.
 
+Editing tools are available only in Design mode (D-14). Editing is not available on mobile, which is view-only in v1 (D-20).
+
 ## 3. Road graph rules
 
 - Roads are edges connecting nodes.
+- Road segments are straight. Endpoints snap to grid points, and a segment may run at any angle between them (D-15). An endpoint placed on a grid point that already holds a node connects to that node.
 - Intersections are graph nodes with three or more connected road directions, or explicit junctions where appropriate.
-- Road endpoints snap to valid nearby nodes within a defined tolerance.
-- Crossing roads must have explicit semantics: either connect as an intersection or remain a bridge/non-connection only if that concept is later supported. Do not create ambiguous crossings.
-- Road direction and lane count must be represented explicitly.
+- Crossing roads always connect: where two segments cross, an intersection node is created automatically and both segments are split at it. There are no bridges or non-connecting crossings (D-15). Do not create ambiguous crossings. How crossings that fall between grid points are handled is an open question (OQ-12 in `DECISIONS.md`).
+- Road direction and lane count must be represented explicitly: two-way or one-way, with 1–2 lanes per direction (D-15).
+- Traffic drives on the right (D-16).
 - Deleting a road must clean up orphan nodes or preserve intentional endpoints.
 - Prevent zero-length edges and invalid self-connections.
 
@@ -34,14 +37,24 @@ Avoid tool overload in the first release.
 - Tooltips and keyboard shortcuts must be documented.
 - Provide a clear empty-state hint.
 
+### Design and Run modes (D-14)
+
+- The editor has separate Design and Run modes. Roads and demand are edited in Design mode; the simulation runs in Run mode.
+- Starting an edit while a run is in progress asks for confirmation. Confirming ends the run and returns to Design mode; cancelling leaves the run untouched.
+
 ## 5. Road properties
 
-Initial configurable properties may include:
-- Road type/class
-- Lane count
+Configurable road properties:
+- Road class: Local or Arterial (D-16)
+- Lanes per direction: 1 or 2 (D-15)
 - Direction (two-way, one-way)
-- Speed limit
-- Optional traffic priority
+
+Derived, not separately editable:
+- Speed limit, from road class: Local 40 km/h, Arterial 60 km/h (D-16, D-35)
+- Traffic priority, from road class: Arterial roads have priority over Local roads (D-16)
+
+Intersection property:
+- Control policy: priority control or fixed-time signals (D-09). All-way stops are deferred.
 
 Only expose properties that actually affect simulation. Avoid decorative settings.
 

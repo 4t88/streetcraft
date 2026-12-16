@@ -30,7 +30,7 @@ The reviewer (ChatGPT) will return one of:
 - Check that controls are functional.
 - Check for regressions in earlier phases.
 - Do not allow Claude to move to the next phase without explicit approval.
-- Keep decisions in the repository, preferably in `docs/DECISIONS.md` once the project begins accumulating them.
+- Keep decisions in the repository, in `docs/DECISIONS.md`.
 
 ## Suggested review request
 

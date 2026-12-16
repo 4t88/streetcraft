@@ -9,6 +9,11 @@ This is an approval-gated project. Read the project docs and inspect the current
 ## TASK
 Implement the original Streetcraft visual identity, CSS tokens, reusable accessible UI primitives, responsive application shell, and functional light/dark/system theme. Keep the map area as a clearly labeled canvas placeholder only.
 
+Applicable decisions (`docs/DECISIONS.md`): D-01, D-20, D-22, D-36.
+- Introduce Tailwind CSS in this phase, alongside the CSS-variable design tokens (D-01, D-36).
+- All new UI text goes through the English catalog; no hardcoded UI strings (D-22).
+- On mobile the shell is view-only (D-20).
+
 ## CONSTRAINTS
 - Do not implement later phases.
 - Do not change the approved architecture silently.
