@@ -210,7 +210,7 @@ Use TypeScript `~6.0.3` (6.0 patch releases only), not TypeScript 7.
 **D-41 — Phase 02 component scope.**
 Build only `Button`, `IconButton`, `SegmentedControl`, `VisuallyHidden`, and `Panel`. Every other component listed in `DESIGN_SYSTEM.md` §5 is built in the phase that first uses it.
 *Rationale:* Avoid speculative or unused code and fake controls.
-*Affects:* `DESIGN_SYSTEM.md`, `prompts/phases/02-design-system.md`.
+*Affects:* `DESIGN_SYSTEM.md`.
 
 **D-42 — Palette direction.**
 A cool neutral light theme, a restrained deep teal-blue accent, a blue-slate dark theme, neutral road grays, and a colorblind-aware congestion palette. Final values are checked by an automated contrast test and reviewed from screenshots.
@@ -226,11 +226,11 @@ Use `lucide-react` (ISC license). Import only the icons that are used.
 
 **D-45 — Theme persistence.**
 A minimal, versioned preferences record in localStorage containing only the theme (`light`, `dark`, or `system`). The default is `system`. Invalid, unknown-version, or unavailable storage falls back to the default without breaking the app. An inline script in `index.html` applies the theme before React starts, so the page never flashes the wrong theme. Phase 11 extends the record; this phase does not add a settings screen, a reduced-motion preference, or a reset action.
-*Affects:* `PREFERENCES.md`, `ARCHITECTURE.md`.
+*Affects:* `PREFERENCES.md`.
 
 **D-46 — Responsive breakpoints.**
 Mobile below 768 px, tablet 768–1023 px, desktop 1024 px and above. Mobile is view-only (D-20).
-*Affects:* `DESIGN_SYSTEM.md`, `UX_ACCESSIBILITY.md`.
+*Affects:* `DESIGN_SYSTEM.md`.
 
 **D-47 — Form and control accessibility.**
 jsx-a11y's recommended and strict presets do not flag an unlabeled `<input>`. The opt-in rule `control-has-associated-label` was tested and is **not enabled**: it flags correctly labeled inputs (wrapped in a `<label>` or linked with `htmlFor`) and misses an unlabeled `<select>`. Instead, accessibility is enforced in three layers:
@@ -238,7 +238,7 @@ jsx-a11y's recommended and strict presets do not flag an unlabeled `<input>`. Th
 2. Component tests find controls by accessible name (for example `getByRole('radio', { name })`), so an unlabeled control fails the test.
 3. `@axe-core/playwright` scans the rendered page for WCAG A/AA violations in both themes at mobile, tablet, and desktop sizes.
 D-29 is unchanged.
-*Affects:* `TESTING_QUALITY.md`, `UX_ACCESSIBILITY.md`, `package.json`.
+*Affects:* `ARCHITECTURE.md`, `DESIGN_SYSTEM.md`, `TESTING_QUALITY.md`, `UX_ACCESSIBILITY.md`, `package.json`.
 
 ---
 
@@ -284,3 +284,9 @@ Endpoints are grid-snapped, but two straight segments at arbitrary angles can cr
 
 **OQ-13 — Component library for complex widgets (first phase that needs one).**
 Whether to adopt a component library for Dialog, Popover, Tooltip, and Slider, and which one, is undecided. It is decided in the first phase that needs one of these widgets. React Aria Components (Apache-2.0) was named as a candidate for its accessibility and right-to-left support, but nothing is chosen.
+
+**OQ-14 — Road color contrast against the map (Phases 03 and 04, before road colors are first rendered).**
+Follow-up from the Phase 02 audit. The road tokens in `src/styles/tokens.css` are not covered by the contrast test, and they are hard to tell apart from the map background. Light theme: `road` on `map-bg` 1.36:1, `road-edge` on `map-bg` 2.99:1, `junction` on `road` 1.19:1. Dark theme: `road` on `map-bg` 2.24:1, `road-edge` on `map-bg` 1.41:1 (darker than the road). Roads are essential content, for which the usual target is 3:1 (WCAG 1.4.11). Before road colors are first rendered, the road tokens must be adjusted or a documented alternative chosen (for example a road edge that carries the contrast), and the chosen pairs added to `src/styles/tokens.test.ts`. Phase 03 renders the map background (`map-bg`), so any change it makes to that token must keep this resolution possible; Phase 04 first renders roads and must resolve this question before it does.
+
+**OQ-15 — Color-vision review of vehicle and congestion colors (Phase 09, before they are first rendered).**
+Follow-up from the Phase 02 audit. The contrast test checks congestion levels by brightness order only. A simulation of color-vision deficiency (Machado et al. 2009, CIE76 color difference, approximate) found weak pairs: with deuteranopia, `vehicle-1` and `vehicle-2` differ by about 3 (dark theme) and 6.5 (light theme); light-theme congestion `moderate` and `heavy` differ by 6.9, with a brightness ratio of only 1.31:1. With tritanopia, light `heavy` and `severe`, and dark `moderate` and `heavy`, differ by 9.4. Before vehicle and congestion colors are first rendered, they must receive a color-vision accessibility review. Color is still to be supplemented with patterns or shapes, so status never depends on color alone (`DESIGN_SYSTEM.md`). Phase 09 first renders moving vehicles and congestion and must complete this review before it does.

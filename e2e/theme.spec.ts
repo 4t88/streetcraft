@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import en from '../src/i18n/locales/en/common.json' with { type: 'json' };
 import { PREFERENCES_KEY, presetTheme, tokenColor } from './support';
 
@@ -171,21 +171,30 @@ test.describe('theme switcher keyboard access', () => {
     await expect(page.locator(html)).toHaveAttribute('data-theme', 'light');
   });
 
-  test('shows a visible focus ring in the focus color, only for keyboard focus', async ({
+  test('shows a focus ring in the focus color for keyboard focus and none after a mouse click', async ({
     page,
   }) => {
     await page.emulateMedia({ colorScheme: 'light' });
     await page.goto('/');
-    const option = page.locator('input[type="radio"]:focus-visible + span');
+    const optionBox = (value: string) =>
+      page.locator(`input[type="radio"][value="${value}"] + span`);
 
+    // Keyboard: Tab focuses the checked option (System) and shows the ring.
     await page.keyboard.press('Tab');
-
-    await expect(option).toHaveCSS('outline-style', 'solid');
-    await expect(option).toHaveCSS('outline-width', '2px');
-    await expect(option).toHaveCSS(
+    await expect(optionBox('system')).toHaveCSS('outline-style', 'solid');
+    await expect(optionBox('system')).toHaveCSS('outline-width', '2px');
+    await expect(optionBox('system')).toHaveCSS(
       'outline-color',
       await tokenColor(page, '--color-focus'),
     );
+
+    // Mouse: a fresh page, so no earlier keyboard use affects focus-visible.
+    await page.reload();
+    await page.getByText(en.theme.dark, { exact: true }).click();
+    await expect(
+      page.getByRole('radio', { name: en.theme.dark }),
+    ).toBeFocused();
+    await expect(optionBox('dark')).toHaveCSS('outline-style', 'none');
   });
 
   test('moves focus past the control with Tab (no keyboard trap)', async ({
@@ -201,4 +210,123 @@ test.describe('theme switcher keyboard access', () => {
     );
     expect(focusedTag).toBe('BODY');
   });
+});
+
+test.describe('theme switcher in forced-colors mode (Windows High Contrast)', () => {
+  /** Shares of a screenshot's pixels that match the given rgb() colors. */
+  async function pixelShares(
+    page: Page,
+    png: Buffer,
+    colors: readonly string[],
+  ): Promise<number[]> {
+    return page.evaluate(
+      async ({ dataUrl, targets }) => {
+        const image = new Image();
+        image.src = dataUrl;
+        await image.decode();
+        const canvas = document.createElement('canvas');
+        canvas.width = image.width;
+        canvas.height = image.height;
+        const context = canvas.getContext('2d');
+        if (!context) throw new Error('No 2D canvas context.');
+        context.drawImage(image, 0, 0);
+        const { data } = context.getImageData(0, 0, image.width, image.height);
+        const rgb = targets.map((target) =>
+          (target.match(/\d+/g) ?? []).slice(0, 3).map(Number),
+        );
+        const counts = rgb.map(() => 0);
+        for (let i = 0; i < data.length; i += 4) {
+          rgb.forEach(([r = 0, g = 0, b = 0], index) => {
+            const near =
+              Math.abs((data[i] ?? 0) - r) <= 8 &&
+              Math.abs((data[i + 1] ?? 0) - g) <= 8 &&
+              Math.abs((data[i + 2] ?? 0) - b) <= 8;
+            if (near) counts[index] = (counts[index] ?? 0) + 1;
+          });
+        }
+        const total = data.length / 4;
+        return counts.map((count) => count / total);
+      },
+      {
+        dataUrl: `data:image/png;base64,${png.toString('base64')}`,
+        targets: colors,
+      },
+    );
+  }
+
+  for (const colorScheme of ['light', 'dark'] as const) {
+    test(`renders the checked option, label included, in the Highlight colors (${colorScheme} system colors)`, async ({
+      page,
+    }) => {
+      // Reduced motion removes color transitions, so screenshots are stable.
+      await page.emulateMedia({
+        forcedColors: 'active',
+        colorScheme,
+        reducedMotion: 'reduce',
+      });
+      await page.goto('/');
+      // The colors this browser uses for the Highlight system color pair.
+      const highlight = await page.evaluate(() => {
+        const probe = document.createElement('div');
+        probe.style.backgroundColor = 'Highlight';
+        probe.style.color = 'HighlightText';
+        document.body.append(probe);
+        const style = getComputedStyle(probe);
+        const result = [style.backgroundColor, style.color];
+        probe.remove();
+        return result;
+      });
+      // The visible label text of an option (System is checked by default).
+      const label = (value: string) =>
+        page.locator(
+          `input[type="radio"][value="${value}"] + span > span:last-child`,
+        );
+
+      // Checked: the Highlight background shows around the label text, and
+      // the text is drawn in HighlightText. A Canvas backplate behind the text
+      // (which hides it when HighlightText matches Canvas) would remove both.
+      const expectHighlighted = async () => {
+        const [background = 0, text = 0] = await pixelShares(
+          page,
+          await label('system').screenshot(),
+          highlight,
+        );
+        expect(background).toBeGreaterThan(0.3);
+        // Only proves that some label text is drawn in HighlightText; the
+        // share depends on fonts, so the margin is deliberately wide.
+        expect(text).toBeGreaterThan(0.005);
+      };
+      await expectHighlighted();
+
+      // Unchecked options show no Highlight background.
+      for (const value of ['light', 'dark']) {
+        const [background = 0] = await pixelShares(
+          page,
+          await label(value).screenshot(),
+          highlight,
+        );
+        expect(background).toBeLessThan(0.01);
+      }
+
+      // Hovering the checked option keeps the highlight.
+      await page.getByText(en.theme.system, { exact: true }).hover();
+      await expectHighlighted();
+
+      // Keyboard focus stays visible, in the CanvasText system color.
+      const canvasText = await page.evaluate(() => {
+        const probe = document.createElement('div');
+        probe.style.color = 'CanvasText';
+        document.body.append(probe);
+        const color = getComputedStyle(probe).color;
+        probe.remove();
+        return color;
+      });
+      await page.mouse.move(0, 0);
+      await page.keyboard.press('Tab');
+      const focused = page.locator('input[type="radio"]:focus-visible + span');
+      await expect(focused).toHaveCSS('outline-style', 'solid');
+      await expect(focused).toHaveCSS('outline-width', '2px');
+      await expect(focused).toHaveCSS('outline-color', canvasText);
+    });
+  }
 });

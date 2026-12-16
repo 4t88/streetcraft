@@ -59,6 +59,12 @@ export function SegmentedControl<T extends string>({
                   'transition-colors duration-(--duration-fast)',
                   'hover:bg-panel peer-checked:bg-accent peer-checked:text-on-accent peer-checked:hover:bg-accent-hover',
                   'peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-focus',
+                  // Forced-colors mode (Windows High Contrast) replaces the theme
+                  // colors, so the checked option uses the Highlight system colors to
+                  // stay visible, also while hovered. forced-color-adjust-none stops
+                  // the browser drawing a Canvas backplate over the label text.
+                  'forced-colors:peer-checked:bg-[Highlight] forced-colors:peer-checked:text-[HighlightText] forced-colors:peer-checked:hover:bg-[Highlight] forced-colors:peer-checked:forced-color-adjust-none',
+                  'forced-colors:peer-focus-visible:outline-[CanvasText]',
                   'lg:min-h-8 lg:min-w-8',
                 )}
               >
