@@ -4,6 +4,8 @@
 
 Use world/map coordinates independent of viewport pixels. Define grid spacing in world units. Camera state contains translation and zoom. Pointer coordinates must be transformed into world coordinates before editing.
 
+One world unit is one meter, with the y axis pointing down. The grid has minor lines every 10 m and major lines every 100 m; road endpoints snap to grid points (D-15). Zoom ranges from 0.5 to 8 CSS pixels per meter and starts at 2 (D-56). Navigation is defined in D-57: Space + drag and middle-button drag always pan; left-button drag pans only until Phase 04 assigns it to the active tool.
+
 ## 2. Initial tools
 
 1. Select / inspect

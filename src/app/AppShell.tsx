@@ -1,13 +1,11 @@
 import { useTranslation } from 'react-i18next';
-import { Panel } from '../components/Panel';
+import { MapView } from '../features/map/MapView';
 import { ThemeSwitcher } from '../features/settings/theme/ThemeSwitcher';
 import { BrandMark } from './BrandMark';
 
 /**
- * The Phase 02 application shell: a compact top bar and the map area. The map
- * area is a labeled placeholder; the canvas arrives in Phase 03. Tool rail,
- * inspector, and timeline regions are added by the phases that give them
- * content.
+ * The application shell: a compact top bar and the map. Tool rail, inspector,
+ * and timeline regions are added by the phases that give them content.
  */
 export function AppShell() {
   const { t } = useTranslation();
@@ -23,14 +21,7 @@ export function AppShell() {
       </header>
 
       <main className="flex flex-1 p-2 md:p-3 lg:p-4">
-        <Panel
-          title={t('shell.mapTitle')}
-          tone="map"
-          className="flex flex-1 flex-col items-center justify-center text-center"
-        >
-          <p>{t('shell.mapPlaceholder')}</p>
-          <p className="mt-1 text-sm text-fg-muted">{t('app.tagline')}</p>
-        </Panel>
+        <MapView />
       </main>
     </div>
   );

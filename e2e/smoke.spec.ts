@@ -24,6 +24,8 @@ test('production build loads the localized app shell without errors', async ({
   await expect(
     page.getByRole('heading', { level: 1, name: en.app.name }),
   ).toBeVisible();
-  await expect(page.getByText(en.app.tagline)).toBeVisible();
+  await expect(
+    page.getByRole('application', { name: en.map.surfaceLabel }),
+  ).toBeVisible();
   expect(problems).toEqual([]);
 });

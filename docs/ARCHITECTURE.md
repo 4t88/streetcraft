@@ -7,7 +7,7 @@ The stack below is approved in `docs/DECISIONS.md`. Changing it requires a new r
 - Vite + React single-page application (D-01)
 - React + TypeScript strict mode, TypeScript `~6.0.3` (D-40)
 - Tailwind CSS for layout and utility styling, with CSS variables for design tokens (D-01; introduced in Phase 02, D-36)
-- PixiJS for high-performance 2D map and vehicle rendering, or Canvas 2D if a small prototype proves it sufficient (decided in Phase 03, OQ-05)
+- Canvas 2D for map and vehicle rendering, behind a `MapRenderer` interface; PixiJS is reconsidered only if the Phase 09 D-18 measurement fails because of rendering (D-55, resolving OQ-05)
 - Zustand for UI/editor state; simulation state must remain in the simulation engine, not in React component state
 - Zod for import/export validation and runtime boundary checks
 - i18next + react-i18next for localization (D-26)
@@ -86,7 +86,8 @@ Do not store redundant topology if it can be derived safely. Document coordinate
 ## 5. Rendering and performance
 
 - Keep map coordinates separate from screen coordinates.
-- Use camera transforms for pan and zoom.
+- Use camera transforms for pan and zoom. World units are meters (D-56); camera, grid, and pointer-to-world math are plain TypeScript, independent of the renderer (D-55).
+- Cap the canvas drawing resolution so large high-DPI screens stay responsive (D-55).
 - Batch static geometry where possible.
 - Avoid React re-rendering for every vehicle position update.
 - Use typed arrays or compact structures only if profiling justifies the complexity.

@@ -14,6 +14,9 @@
  *   - Map overlays (vehicles, congestion levels) against the road surface, and
  *     selection / placement preview / invalid against the map background:
  *     at least 3:1.
+ *   - The map grid (map-grid, map-grid-major) is decorative and deliberately
+ *     faint against map-bg: it has no contrast minimum, but it must stay
+ *     fainter than roads, so road contrast (OQ-14) is unaffected.
  *   - Congestion levels differ in brightness as well as hue, so they remain
  *     distinguishable without color vision. Brightness alone is not enough for
  *     status: later phases pair these colors with shapes or patterns.
@@ -52,6 +55,8 @@
   --color-road: #c3ccd5;
   --color-road-edge: #7d8996;
   --color-junction: #d6dde4;
+  --color-map-grid: #dbe2e9;
+  --color-map-grid-major: #cbd4dd;
 
   /*
    * Vehicle categories. The names are neutral placeholders: vehicle classes
@@ -93,6 +98,8 @@
   --color-road: #47535f;
   --color-road-edge: #2b353f;
   --color-junction: #56636f;
+  --color-map-grid: #18222c;
+  --color-map-grid-major: #213040;
 
   --color-vehicle-1: #6cb4ee;
   --color-vehicle-2: #c49bf0;

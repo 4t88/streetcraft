@@ -21,6 +21,7 @@ Suggested shortcuts, subject to conflict checks:
 - `Ctrl/Cmd + Z`: undo
 - `Ctrl/Cmd + Shift + Z`: redo
 - `+` / `-`: zoom
+- Arrow keys: pan the focused map (D-57)
 - `P`: play/pause, only when focus is not in a text input (D-17)
 
 Space is reserved for Space + drag panning (D-17), so it is not used for play/pause. A shortcut for switching between Design and Run modes is not yet chosen (OQ-10).

@@ -35,7 +35,7 @@ Tokens are defined in `src/styles/tokens.css`, which is the source of truth for 
 
 Palette direction (D-42): a cool neutral light theme, a restrained deep teal-blue accent, a blue-slate dark theme, neutral road grays, and a colorblind-aware congestion palette.
 
-The tokens are: `bg`, `surface`, `panel`, `line`, `line-strong` (surfaces and borders); `fg`, `fg-secondary`, `fg-muted` (text); `accent`, `accent-hover`, `on-accent`, `focus` (accent and focus ring); `map-bg`, `road`, `road-edge`, `junction` (map); `vehicle-1` to `vehicle-3`; `congestion-free`, `congestion-moderate`, `congestion-heavy`, `congestion-severe`; and `selection`, `preview`, `invalid` (editing feedback). The vehicle token names are neutral placeholders until vehicle classes are decided (Phase 07/08).
+The tokens are: `bg`, `surface`, `panel`, `line`, `line-strong` (surfaces and borders); `fg`, `fg-secondary`, `fg-muted` (text); `accent`, `accent-hover`, `on-accent`, `focus` (accent and focus ring); `map-bg`, `map-grid`, `map-grid-major`, `road`, `road-edge`, `junction` (map; the grid is decorative and stays fainter than roads); `vehicle-1` to `vehicle-3`; `congestion-free`, `congestion-moderate`, `congestion-heavy`, `congestion-severe`; and `selection`, `preview`, `invalid` (editing feedback). The vehicle token names are neutral placeholders until vehicle classes are decided (Phase 07/08).
 
 **Contrast expectations**, checked for both themes by `src/styles/tokens.test.ts`:
 
