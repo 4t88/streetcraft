@@ -78,6 +78,7 @@ Targets and hardware:
 - 1,000 active vehicles at 60 fps on the reference desktop; 2,000 as a stretch goal; tablets must reach 30 fps (D-18).
 - Reference desktop: approximately 2020-era 4-core CPU, integrated graphics, 1080p screen, current Chrome. Reference tablet: iPad from a similar era (D-19).
 - The 16× guarantee is verified by the benchmark defined in D-34 (1,000 active vehicles, at least 16× in every one-second window, no skipped steps, no reduction in accuracy).
+- The Phase 09 measurement includes a real reference-class tablet. If rendering causes a D-18 failure after reasonable Canvas 2D optimization, the renderer is reconsidered (D-55).
 - Report results as measured, with hardware, browser version, commit, and raw numbers. A failed target is reported as a failure, never hidden by changing the timestep or the workload.
 
 ## 7. Release gates

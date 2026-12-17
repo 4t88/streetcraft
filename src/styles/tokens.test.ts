@@ -93,6 +93,8 @@ describe('design tokens', () => {
       'road',
       'road-edge',
       'junction',
+      'map-grid',
+      'map-grid-major',
       'selection',
       'preview',
       'invalid',
@@ -118,6 +120,15 @@ describe('design tokens', () => {
       expect(
         contrastRatio(color(theme, fg), color(theme, bg)),
       ).toBeGreaterThanOrEqual(minimum);
+    });
+
+    it('keeps the decorative grid fainter than roads (OQ-14 unaffected)', () => {
+      const road = contrastRatio(color(theme, 'road'), color(theme, 'map-bg'));
+      for (const grid of ['map-grid', 'map-grid-major']) {
+        const ratio = contrastRatio(color(theme, grid), color(theme, 'map-bg'));
+        expect(ratio).toBeGreaterThan(1);
+        expect(ratio).toBeLessThan(road);
+      }
     });
 
     it('orders congestion levels by brightness, not hue alone', () => {

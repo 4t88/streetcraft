@@ -23,7 +23,7 @@ for (const [name, size] of Object.entries(viewports)) {
       await page.goto('/');
 
       const map = await page
-        .getByRole('region', { name: en.shell.mapTitle })
+        .getByRole('region', { name: en.map.title })
         .boundingBox();
       const header = await page.getByRole('banner').boundingBox();
       if (!map || !header) throw new Error('Layout regions are missing.');
@@ -93,10 +93,19 @@ for (const [name, size] of Object.entries(viewports)) {
 test.describe('view-only mobile shell (D-20)', () => {
   test.use({ viewport: viewports.mobile });
 
-  test('offers no editing controls', async ({ page }) => {
+  test('offers viewing controls only, no editing controls', async ({
+    page,
+  }) => {
     await page.goto('/');
 
-    await expect(page.getByRole('button')).toHaveCount(0);
+    // The only buttons are the map view controls (viewing, not editing).
+    const buttons = page.getByRole('button');
+    await expect(buttons).toHaveCount(3);
+    expect(
+      await buttons.evaluateAll((all) =>
+        all.map((button) => button.getAttribute('aria-label')),
+      ),
+    ).toEqual([en.map.zoomOut, en.map.zoomIn, en.map.resetView]);
     await expect(page.getByRole('toolbar')).toHaveCount(0);
     await expect(page.getByRole('radio')).toHaveCount(3);
   });

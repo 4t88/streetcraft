@@ -17,7 +17,7 @@ describe('createI18n', () => {
     await i18n.changeLanguage('es');
 
     expect(i18n.language).toBe('es');
-    expect(i18n.t('app.tagline')).toBe(en.app.tagline);
+    expect(i18n.t('map.title')).toBe(en.map.title);
   });
 
   it('creates independent instances', async () => {

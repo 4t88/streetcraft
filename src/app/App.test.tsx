@@ -15,13 +15,14 @@ describe('App shell', () => {
     expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
   });
 
-  it('has a main landmark containing a clearly labeled map placeholder', () => {
+  it('has a main landmark containing the labeled map', () => {
     renderWithProviders(<App />);
 
     const main = screen.getByRole('main');
-    const map = within(main).getByRole('region', { name: en.shell.mapTitle });
-    expect(map).toHaveTextContent(en.shell.mapPlaceholder);
-    expect(within(map).getByText(en.app.tagline)).toBeInTheDocument();
+    const map = within(main).getByRole('region', { name: en.map.title });
+    expect(
+      within(map).getByRole('application', { name: en.map.surfaceLabel }),
+    ).toBeInTheDocument();
   });
 
   it('offers the theme switcher in the banner', () => {
@@ -33,12 +34,17 @@ describe('App shell', () => {
     ).toBeInTheDocument();
   });
 
-  it('has no controls other than the theme switcher', () => {
+  it('has no controls other than the theme switcher and the map view controls', () => {
     renderWithProviders(<App />);
 
-    // Only real, working controls exist: three theme radios and nothing else.
+    // Only real, working controls exist: three theme radios and the three
+    // map view buttons (zoom out, zoom in, reset view).
     expect(screen.getAllByRole('radio')).toHaveLength(3);
-    expect(screen.queryAllByRole('button')).toHaveLength(0);
+    expect(
+      screen
+        .getAllByRole('button')
+        .map((button) => button.getAttribute('aria-label')),
+    ).toEqual([en.map.zoomOut, en.map.zoomIn, en.map.resetView]);
     expect(screen.queryAllByRole('link')).toHaveLength(0);
     expect(screen.queryAllByRole('textbox')).toHaveLength(0);
     expect(screen.queryAllByRole('slider')).toHaveLength(0);

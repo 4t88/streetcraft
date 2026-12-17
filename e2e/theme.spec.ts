@@ -78,9 +78,10 @@ test.describe('theme', () => {
       'background-color',
       darkSurface,
     );
-    await expect(
-      page.getByRole('region', { name: en.shell.mapTitle }),
-    ).toHaveCSS('background-color', await tokenColor(page, '--color-map-bg'));
+    await expect(page.getByRole('region', { name: en.map.title })).toHaveCSS(
+      'background-color',
+      await tokenColor(page, '--color-map-bg'),
+    );
     await expect(page.getByRole('heading', { level: 1 })).toHaveCSS(
       'color',
       await tokenColor(page, '--color-fg'),
@@ -205,10 +206,11 @@ test.describe('theme switcher keyboard access', () => {
     await page.keyboard.press('Tab');
     await page.keyboard.press('Tab');
 
+    // Focus leaves the radio group and moves on to the next stop, the map.
     const focusedTag = await page.evaluate(
       () => document.activeElement?.tagName,
     );
-    expect(focusedTag).toBe('BODY');
+    expect(focusedTag).toBe('CANVAS');
   });
 });
 

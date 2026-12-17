@@ -1,12 +1,24 @@
 {
   "app": {
     "name": "Streetcraft",
-    "documentTitle": "Streetcraft",
-    "tagline": "Design a street network and watch traffic move through a simulated day."
+    "documentTitle": "Streetcraft"
   },
-  "shell": {
-    "mapTitle": "Map canvas",
-    "mapPlaceholder": "Placeholder: the street map will appear here in a later phase."
+  "map": {
+    "title": "Map",
+    "surfaceLabel": "Interactive map",
+    "instructions": "Drag, or hold Space and drag, to pan. Use the mouse wheel or pinch to zoom. When the map has focus, the arrow keys pan. The plus and minus keys zoom.",
+    "controlsLabel": "Map view",
+    "zoomIn": "Zoom in",
+    "zoomOut": "Zoom out",
+    "zoomInHint": "Zoom in (+)",
+    "zoomOutHint": "Zoom out (−)",
+    "resetView": "Reset view",
+    "zoomLevel": "Zoom level",
+    "zoomPercent": "{{percent}}%",
+    "restoring": "Restoring the map…",
+    "failedTitle": "The map can't be displayed",
+    "failedBody": "Your browser couldn't provide a drawing surface for the map. This can happen after a graphics reset or when graphics memory runs low.",
+    "retry": "Try again"
   },
   "theme": {
     "legend": "Color theme",

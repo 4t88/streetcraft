@@ -242,6 +242,30 @@ jsx-a11y's recommended and strict presets do not flag an unlabeled `<input>`. Th
 D-29 is unchanged.
 *Affects:* `ARCHITECTURE.md`, `DESIGN_SYSTEM.md`, `TESTING_QUALITY.md`, `UX_ACCESSIBILITY.md`, `package.json`.
 
+## Phase 03 decisions (approved 2026-12-16)
+
+**D-55 — Map renderer: Canvas 2D (resolves OQ-05).**
+The map is drawn with the browser's Canvas 2D API, behind a `MapRenderer` interface. Camera, grid, and coordinate math are plain TypeScript, independent of the renderer. No rendering dependency is added.
+*Evaluation:* A stress scene (about 1,500 road segments, a grid, and 1,000 or 2,000 vehicles redrawn every frame under a continuously moving camera) was run in Chromium on reference-class hardware: a 2020 4-core Intel Core i5-10300H with integrated Intel UHD Graphics (D-19). The DevTools protocol confirmed hardware acceleration for both renderers (`2d_canvas=enabled`, `webgl=enabled`); a control run with canvas acceleration disabled was slower (35.3 to 24.5 fps), confirming acceleration was active. Results, frames per second in an animation loop:
+- 1920×1080 at pixel ratio 1 (reference desktop), 1,000 and 2,000 vehicles: Canvas 2D 59–60; PixiJS 8 59–60.
+- Tablet-class profile, 1180×820 at pixel ratio 2 (about 3.9 million pixels), CPU slowed 2× and 4×: Canvas 2D 59–60; PixiJS 8 58–59.
+- 1920×1080 at pixel ratio 2 (about 8.3 million pixels): Canvas 2D 35–39; PixiJS 8 about 60. Capping the Canvas 2D drawing ratio at 1.5 (4.7 million pixels) gave 55 fps, and at 1.25 (3.2 million) 59 fps.
+
+PixiJS 8 would add about 153 KB gzipped (the app was 90 KB) and, to avoid a blank map when WebGL is unavailable or lost, a second Canvas 2D renderer maintained in every later phase. Its advantage appeared only on drawing surfaces larger than the D-19 reference devices.
+*Resolution policy:* drawing ratio = the smallest of the device pixel ratio, 2, and the ratio that keeps the drawing surface at or below 4.5 million pixels. Very large high-DPI screens are drawn slightly softer instead of more slowly. The values are constants in `src/features/map/mapConfig.ts`.
+*Failure behavior (best-effort):* Canvas 2D context loss is not reported by every browser. Where `contextlost` and `contextrestored` events are supported, the map shows a "restoring" notice and redraws from the current camera state when the context returns. If it does not return within a timeout, or if no drawing context can be created, the map area shows a translated error with a working "Try again" action instead of a broken or blank interface.
+*Workers:* rendering in a worker through `OffscreenCanvas` is not assumed. Its support in every supported browser (D-38) must be verified before relying on it; OQ-03 stays open.
+*Reconsideration in Phase 09:* if the D-18 measurement in Phase 09 (1,000 active vehicles at 60 fps on the reference desktop, 30 fps on the reference tablet, including a real-device tablet check) fails because of rendering, after reasonable Canvas 2D optimization such as viewport culling and caching static layers, PixiJS is reconsidered behind the `MapRenderer` interface through a new decision.
+*Affects:* `ARCHITECTURE.md`, `TESTING_QUALITY.md`, `prompts/phases/04-road-editor.md`, `prompts/phases/09-simulation-ui.md`.
+
+**D-56 — World units, grid, and zoom range.**
+One world unit is one meter. The y axis points down, as on screen. The grid has minor lines every 10 m and major lines every 100 m; lines closer than 8 screen pixels are hidden. Zoom ranges from 0.5 to 8 CSS pixels per meter and starts at 2, which the interface shows as 100%. These values are tunable constants in `src/features/map/mapConfig.ts`.
+*Affects:* `ARCHITECTURE.md`, `EDITOR_SPEC.md`, `prompts/phases/04-road-editor.md`.
+
+**D-57 — Map navigation in Phase 03.**
+Space + drag and middle-button drag always pan (D-17). Until Phase 04 adds editing tools, left-button drag also pans; Phase 04 assigns left-drag to the active tool. The mouse wheel and trackpad pinch zoom around the pointer. On touch screens one finger pans and two fingers pinch-zoom around their midpoint; panning and zooming are viewing, so they are available on mobile (D-20). When the map has focus, the arrow keys pan; `+` and `-` zoom unless focus is in a text field or a modifier key is held. On-screen controls provide Zoom out, the current zoom level, Zoom in, and Reset view, as the non-gesture path required by `UX_ACCESSIBILITY.md`.
+*Affects:* `EDITOR_SPEC.md`, `UX_ACCESSIBILITY.md`, `prompts/phases/04-road-editor.md`.
+
 ---
 
 ## Driver behavior profile decisions (approved 2026-12-16)
@@ -303,7 +327,7 @@ Whether the engine runs in a Web Worker is decided by profiling. Given OQ-01, a 
 **OQ-04 — Frame-rate threshold during timelapse (Phase 09–12).**
 D-18 sets 60 fps for 1,000 vehicles. Whether the same frame-rate target applies while running at 16× or faster, or a lower threshold is acceptable, is not decided. Until then, frame rate during 16× runs is reported but not used as a pass/fail criterion.
 
-**OQ-05 — Renderer (Phase 03).**
+**OQ-05 — Renderer (Phase 03).** *Resolved by D-55 (Canvas 2D).*
 PixiJS or Canvas 2D, decided by a minimal technical evaluation against D-18 and D-19.
 
 **OQ-06 — Local storage mechanism (Phase 05).**
