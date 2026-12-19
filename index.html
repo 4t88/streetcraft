@@ -3,15 +3,34 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <!-- The original logo, unmodified, is the favicon (D-58). -->
+    <link rel="icon" type="image/png" href="/brand/streetcraft-logo.png" />
+    <!--
+      The title font (D-60), requested early. Fonts are always fetched in CORS
+      mode, so crossorigin is required or the browser downloads it twice.
+    -->
+    <link
+      rel="preload"
+      href="/fonts/manrope/manrope-latin-700-normal.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
     <!-- Replaced at startup with the localized title from the message catalog. -->
-    <title>Streetcraft</title>
+    <title>streetcraft.</title>
+    <!--
+      Browser UI color (D-58). The light value is the default; the script
+      below and the theme store set it for the active theme. It must come
+      before the script, which runs while the page is still being parsed.
+    -->
+    <meta name="theme-color" content="#faf7ef" />
     <!--
       Applies the saved theme before the first paint, so the page never flashes
-      the wrong theme. It must stay in step with src/persistence/preferences.ts
-      and src/features/settings/theme/themeStore.ts; a unit test runs this
-      script against them. If a Content Security Policy is added, this inline
-      script needs a hash or nonce.
+      the wrong theme. It must stay in step with src/persistence/preferences.ts,
+      src/features/settings/theme/themeStore.ts, and the theme colors in
+      src/features/settings/theme/themeColor.ts; unit tests run this script
+      against them. If a Content Security Policy is added, this inline script
+      needs a hash or nonce.
     -->
     <script>
       (function () {
@@ -39,6 +58,10 @@
           'data-theme',
           dark ? 'dark' : 'light',
         );
+        var themeColor = document.querySelector('meta[name="theme-color"]');
+        if (themeColor) {
+          themeColor.setAttribute('content', dark ? '#16202a' : '#faf7ef');
+        }
       })();
     </script>
   </head>

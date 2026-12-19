@@ -1,5 +1,6 @@
 /*
- * Streetcraft design tokens (D-42, D-43).
+ * Streetcraft design tokens (D-42, D-43; light theme surfaces, text, and map
+ * background per D-59).
  *
  * Light values live in the @theme block; dark values override the same
  * variables under [data-theme='dark']. Components use semantic Tailwind
@@ -23,26 +24,37 @@
  */
 
 @theme static {
-  /* Typography: system sans-serif stack, no font download (D-43). */
+  /* Typography: system sans-serif stack for all interface text (D-43). */
   --font-sans:
     system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial,
     'Noto Sans', sans-serif;
+  /*
+   * The application title only: Manrope Bold (D-60), loaded by the
+   * @font-face rule in index.css, falling back to the system stack.
+   */
+  --font-title: 'Manrope', var(--font-sans);
+
+  /*
+   * Header-only breakpoint (D-58): the brand header uses its smallest sizes
+   * below 360 px. The layout breakpoints of D-46 (md, lg) are unchanged.
+   */
+  --breakpoint-xs: 22.5rem;
 
   /* Shape */
   --radius-control: 0.5rem;
   --radius-panel: 0.75rem;
 
   /* Interface: surfaces and borders */
-  --color-bg: #f3f6f9;
-  --color-surface: #ffffff;
-  --color-panel: #e9eef3;
-  --color-line: #cfd7df;
-  --color-line-strong: #6f7d8b;
+  --color-bg: #f5f0e3;
+  --color-surface: #faf7ef;
+  --color-panel: #ede6d4;
+  --color-line: #ddd3bd;
+  --color-line-strong: #7c705a;
 
   /* Interface: text */
-  --color-fg: #121c26;
-  --color-fg-secondary: #3d4b59;
-  --color-fg-muted: #566573;
+  --color-fg: #29241b;
+  --color-fg-secondary: #4d4536;
+  --color-fg-muted: #655c4a;
 
   /* Interface: accent and focus */
   --color-accent: #0a6a84;
@@ -51,12 +63,12 @@
   --color-focus: #0a5fa8;
 
   /* Map */
-  --color-map-bg: #e6ecf1;
+  --color-map-bg: #efe9da;
   --color-road: #c3ccd5;
   --color-road-edge: #7d8996;
   --color-junction: #d6dde4;
-  --color-map-grid: #dbe2e9;
-  --color-map-grid-major: #cbd4dd;
+  --color-map-grid: #e6dfcc;
+  --color-map-grid-major: #d9d0ba;
 
   /*
    * Vehicle categories. The names are neutral placeholders: vehicle classes

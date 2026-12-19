@@ -217,10 +217,12 @@ Build only `Button`, `IconButton`, `SegmentedControl`, `VisuallyHidden`, and `Pa
 **D-42 — Palette direction.**
 A cool neutral light theme, a restrained deep teal-blue accent, a blue-slate dark theme, neutral road grays, and a colorblind-aware congestion palette. Final values are checked by an automated contrast test and reviewed from screenshots.
 *Affects:* `DESIGN_SYSTEM.md`, `src/styles/tokens.css`.
+*Light-theme part superseded by D-59. The accent, dark-theme, road, and congestion directions still apply.*
 
 **D-43 — Typography.**
 Use the system sans-serif font stack. No font dependency.
 *Affects:* `DESIGN_SYSTEM.md`.
+*Amended by D-60: the application title uses Manrope Bold from a committed font file. All other text still uses the system font stack, and no font package is installed.*
 
 **D-44 — Icons.**
 Use `lucide-react` (ISC license). Import only the icons that are used.
@@ -308,6 +310,58 @@ A regional preset inspired by traffic in Santo Domingo is introduced in Phase 15
 - Behavioral violations never cause vehicle overlaps or collisions (D-51).
 - Performance is benchmarked against the 1,000-vehicle, 60 fps target (D-18) and the 16× guarantee (D-34).
 *Affects:* `SIMULATION_SPEC.md`, `ARCHITECTURE.md`, `TESTING_QUALITY.md`, `prompts/phases/06-simulation-core.md`, `prompts/phases/08-demand-rush-hour.md`, `prompts/phases/14-driver-behavior-profiles.md`, `prompts/phases/15-lane-changes-motorcycle-filtering.md`.
+
+---
+
+## Brand identity decisions (approved 2026-12-16 and 2026-12-17)
+
+**D-58 — Brand identity.**
+- *Logo:* the official logo, `public/brand/streetcraft-logo.png` (433×433 transparent PNG, SHA-256 `344b9e548dfda6b3c0587dcaf6fa7055c381113455c4721ee71197125b08de13`), is used unmodified. It may be displayed at different sizes by scaling it with CSS, and it always keeps its original aspect ratio. The image file itself is never modified: not recolored, cropped, stretched, resized, or placed on a backing shape. Its checksum is verified when it is added to the repository. It is also the favicon. Resized copies and an Apple touch icon are deferred and need separate approval. The previous drawn icon (`src/app/BrandMark.tsx`) and `public/favicon.svg` are removed once every reference and test has been verified.
+- *Wordmark:* `streetcraft.`, lowercase, with the final period in the `accent` color. The title font is set by D-60. At every width the title is weight 700 with −0.02em letter spacing. The logo and the wordmark are separate elements. The browser tab title is `streetcraft.`.
+- *Tagline:* `i could make a better street than this`, shown without quotation marks, below the title, in the system font's italic, in `fg-muted`. It is visible at every width.
+- *Header:* at 768 px and wider, a 48 px logo, 24 px title, and 13 px tagline. Below 768 px (D-46), a 40 px logo, 20 px title, 12 px tagline, and icon-only theme options with 44 px touch targets. Below 360 px, a 32 px logo, 18 px title, and 12 px tagline, with header padding of 6 px top and bottom and 8 px left and right, and 6 px gaps. The header is at most 72 px tall at every width, checked by a browser test that includes a 320 px viewport.
+- *Browser color:* `<meta name="theme-color">` is set per theme to the header surface: `#faf7ef` (light) and `#16202a` (dark).
+- *Lowercase interface text:* every English string in the application's message catalog is lowercase, including screen-reader labels, instructions, and announcements. The lowercase is written in the catalog, not produced with CSS. A unit test enforces it, with an explicit exception list for acronyms, third-party names, and URLs, whose official spelling is kept. The rule does not apply to code, technical identifiers, or documentation. Other languages set their own capitalization when they are added (Phase 11).
+- *Documentation* keeps the project name "Streetcraft", including the README title `# Streetcraft`. The application wordmark and documentation titles do not need identical capitalization.
+
+*Rationale:* A distinct, original identity built around the project's own logo, with a casual voice that stays legible and accessible.
+
+*Affects:* `DESIGN_SYSTEM.md`, `I18N.md`, `index.html`, `src/app/`, `src/i18n/locales/en/`, `e2e/layout.spec.ts`.
+
+**D-59 — Warm light palette (supersedes the light-theme part of D-42).**
+The light theme becomes a soft, warm beige. These eleven tokens change:
+
+| Token | Value |
+|---|---|
+| `bg` | `#f5f0e3` |
+| `surface` | `#faf7ef` |
+| `panel` | `#ede6d4` |
+| `line` | `#ddd3bd` |
+| `line-strong` | `#7c705a` |
+| `fg` | `#29241b` |
+| `fg-secondary` | `#4d4536` |
+| `fg-muted` | `#655c4a` |
+| `map-bg` | `#efe9da` |
+| `map-grid` | `#e6dfcc` |
+| `map-grid-major` | `#d9d0ba` |
+
+All other light-theme tokens (accent, focus, road, vehicle, congestion, and editing feedback) and the entire dark theme are unchanged. The new values must pass the existing contrast test (`src/styles/tokens.test.ts`). Road colors stay governed by OQ-14; warmer road grays are considered in Phase 04.
+*Affects:* `DESIGN_SYSTEM.md`, `src/styles/tokens.css`.
+
+**D-60 — Title font: Manrope Bold (amends D-43).**
+The application title `streetcraft.` uses Manrope Bold (weight 700). All other text, including the tagline, keeps the system font stack (D-43).
+
+*Alternatives:* Proxima Nova was considered first and set aside by choice, to avoid the additional licensing complexity of a commercial font in favor of a free one. Figtree, Plus Jakarta Sans, and DM Sans were compared with Manrope in both themes at desktop, 390 px, and 320 px widths. With the font applied to the title only, header heights were unchanged for every candidate.
+
+*File:* `public/fonts/manrope/manrope-latin-700-normal.woff2`. It covers Latin characters only (14,456 bytes), with SHA-256 `37385e2895792faf23d0554ef420b2cd06dd043cb455bf63462e292bcd2eac54`. It comes from the npm package `@fontsource/manrope` 5.3.2, which packages Manrope from Google Fonts (`github.com/google/fonts`; Fontsource font version v23, last modified 2026-10-27; upstream project `github.com/googlefonts/manrope`). The file is committed to the repository. No npm dependency is added.
+
+*License:* SIL Open Font License 1.1, copyright 2019 The Manrope Project Authors. The full license text, with the copyright notice, is kept beside the font as `public/fonts/manrope/OFL.txt` (SHA-256 `638bcd49dc65d44e9b7c427147ace7929dce7f1b51ea36c841c00c1fd500df21`), so it is deployed with the site. The font is not relicensed: Streetcraft's code is GPL-3.0-only, and the font remains under the OFL.
+
+*Verification:* the font and license text are taken from a fresh download of `@fontsource/manrope` 5.3.2, whose package archive is checked against the integrity hash published by the npm registry. After they are copied into the repository, their SHA-256 checksums are recomputed from the repository copies and must equal the values above; any mismatch stops the change. Temporary working copies are never the reference.
+
+*Loading:* an `@font-face` rule with `font-display: swap` and a preload link in `index.html`. If Manrope does not load, the title uses the system font stack. The font stack is a `font-title` design token.
+
+*Affects:* `DESIGN_SYSTEM.md`, `README.md` (License), `index.html`, `src/styles/tokens.css`, `public/fonts/manrope/`.
 
 ---
 
