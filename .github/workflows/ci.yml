@@ -48,6 +48,35 @@ jobs:
       - name: Install Playwright Chromium
         run: npx playwright install --with-deps chromium
 
+      # Browser tests measure text, so they need a known system font. The
+      # runner's default (DejaVu Sans) is wider than most systems' and wraps the
+      # tagline at 320 px; see the header limitation in docs/DESIGN_SYSTEM.md.
+      - name: Use Noto Sans as the system font for browser tests
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends fonts-noto-core
+          mkdir -p ~/.config/fontconfig
+          cat > ~/.config/fontconfig/fonts.conf <<'EOF'
+          <?xml version="1.0"?>
+          <!DOCTYPE fontconfig SYSTEM "fonts.dtd">
+          <fontconfig>
+            <match target="pattern">
+              <test qual="any" name="family"><string>sans-serif</string></test>
+              <edit name="family" mode="prepend_first" binding="strong"><string>Noto Sans</string></edit>
+            </match>
+            <match target="pattern">
+              <test qual="any" name="family"><string>system-ui</string></test>
+              <edit name="family" mode="prepend_first" binding="strong"><string>Noto Sans</string></edit>
+            </match>
+          </fontconfig>
+          EOF
+          fc-cache -f
+          for family in sans-serif system-ui 'sans-serif:italic'; do
+            match="$(fc-match -f '%{family[0]}|%{style[0]}' "$family")"
+            echo "$family -> $match"
+            case "$match" in "Noto Sans|"*) ;; *) echo "::error::$family does not resolve to Noto Sans"; exit 1 ;; esac
+          done
+
       - name: Browser smoke test
         run: npm run test:e2e
 

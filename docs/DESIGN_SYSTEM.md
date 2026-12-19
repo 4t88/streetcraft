@@ -66,6 +66,8 @@ Breakpoints (D-46): mobile below 768 px, tablet 768-1023 px, desktop 1024 px and
 
 Below 768 px the theme options are icon-only, with 44 px touch targets. Below 360 px the header padding is 6 px top and bottom and 8 px left and right, with 6 px gaps.
 
+*Known limitation:* the tagline uses the system font, so its width depends on the platform. Where the system font is DejaVu Sans (common on Linux), the tagline needs about 129 px for two lines but has 122 px at 320 px, so from about 320 to 328 px it wraps to three lines and the header grows to about 76 px. Noto Sans, Liberation Sans, and similar fonts fit with about 10 px to spare. This was accepted instead of tightening the tagline's letter spacing, which would crowd it on other fonts. CI installs Noto Sans so the browser tests measure a consistent font.
+
 Phase 02 implements only the top bar and a labeled map placeholder. The tool rail, inspector, and timeline below are added by the phases that give them content; they are not shown empty.
 
 Desktop:
