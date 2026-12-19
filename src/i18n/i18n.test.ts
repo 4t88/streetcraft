@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { bindDocumentToLanguage, createI18n } from '.';
+import indexHtml from '../../index.html?raw';
 import en from './locales/en/common.json';
 
 describe('createI18n', () => {
@@ -54,5 +55,17 @@ describe('bindDocumentToLanguage', () => {
 
     expect(targetDocument.documentElement.lang).toBe('es');
     expect(targetDocument.title).toBe(en.app.documentTitle);
+  });
+});
+
+describe('fallback document title in index.html', () => {
+  it('matches the catalog title, so the tab never shows a different name before startup', () => {
+    const fallback = /<title>([^<]*)<\/title>/.exec(indexHtml)?.[1];
+
+    expect(fallback).toBe(en.app.documentTitle);
+  });
+
+  it('is the approved lowercase product title', () => {
+    expect(en.app.documentTitle).toBe('streetcraft.');
   });
 });

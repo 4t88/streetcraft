@@ -4,6 +4,7 @@ import {
   savePreferences,
   type ThemePreference,
 } from '../../../persistence/preferences';
+import { findThemeColorMeta, THEME_COLORS } from './themeColor';
 
 export type ResolvedTheme = 'light' | 'dark';
 
@@ -27,6 +28,11 @@ export interface ThemeStoreEnvironment {
   readonly storage: Storage | null;
   readonly root: HTMLElement;
   readonly matchMedia: (query: string) => MediaQueryList;
+  /**
+   * The page's `<meta name="theme-color">`, kept in step with the resolved
+   * theme. Omitted or null: there is no browser theme color to update.
+   */
+  readonly themeColorMeta?: HTMLMetaElement | null;
 }
 
 const DARK_QUERY = '(prefers-color-scheme: dark)';
@@ -44,18 +50,20 @@ function defaultEnvironment(): ThemeStoreEnvironment {
     storage: getBrowserStorage(),
     root: document.documentElement,
     matchMedia: (query) => window.matchMedia(query),
+    themeColorMeta: findThemeColorMeta(document),
   };
 }
 
 /**
  * Holds the theme preference, keeps it in localStorage, and applies the
- * resolved theme to the page through the data-theme attribute. While the
- * preference is "system" it follows operating-system changes.
+ * resolved theme to the page through the data-theme attribute and the browser
+ * theme color. While the preference is "system" it follows operating-system
+ * changes.
  */
 export function createThemeStore(
   environment: ThemeStoreEnvironment = defaultEnvironment(),
 ): ThemeStore {
-  const { storage, root, matchMedia } = environment;
+  const { storage, root, matchMedia, themeColorMeta = null } = environment;
   const darkQuery = matchMedia(DARK_QUERY);
   const listeners = new Set<() => void>();
 
@@ -66,6 +74,7 @@ export function createThemeStore(
 
   const apply = (state: ThemeState): void => {
     root.setAttribute('data-theme', state.resolved);
+    themeColorMeta?.setAttribute('content', THEME_COLORS[state.resolved]);
   };
 
   const update = (next: ThemeState): void => {

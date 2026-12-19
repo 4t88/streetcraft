@@ -15,6 +15,61 @@ describe('App shell', () => {
     expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
   });
 
+  it('renders the wordmark with the period in the accent color', () => {
+    renderWithProviders(<App />);
+
+    const heading = screen.getByRole('heading', { level: 1 });
+    expect(heading).toHaveTextContent(/^streetcraft\.$/);
+    expect(heading).toHaveClass('font-title', 'font-bold');
+
+    const period = within(heading).getByText('.');
+    expect(period.tagName).toBe('SPAN');
+    expect(period).toHaveClass('text-accent');
+    expect(heading.firstChild?.textContent).toBe('streetcraft');
+  });
+
+  it('keeps the marked-up wordmark in step with the plain app name', () => {
+    expect(en.app.wordmark.replace(/<\/?[a-z]+>/g, '')).toBe(en.app.name);
+    expect(en.app.name).toBe('streetcraft.');
+  });
+
+  it('shows the tagline below the title in italic muted text, never hidden', () => {
+    renderWithProviders(<App />);
+
+    const banner = screen.getByRole('banner');
+    const tagline = within(banner).getByText(en.app.tagline);
+    expect(en.app.tagline).toBe('i could make a better street than this');
+    expect(tagline.tagName).toBe('P');
+    expect(tagline).toHaveClass('italic', 'text-fg-muted');
+    expect(tagline).not.toHaveClass('sr-only', 'hidden', 'truncate');
+    expect(tagline).not.toHaveAttribute('aria-hidden');
+    expect(tagline).not.toHaveClass('font-title');
+    expect(
+      screen
+        .getByRole('heading', { level: 1 })
+        .compareDocumentPosition(tagline),
+    ).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+  });
+
+  it('shows the original logo as a decorative image beside the wordmark', () => {
+    renderWithProviders(<App />);
+
+    const banner = screen.getByRole('banner');
+    const logo = banner.querySelector('img');
+    expect(logo).not.toBeNull();
+    expect(logo).toHaveAttribute('src', '/brand/streetcraft-logo.png');
+    expect(logo).toHaveAttribute('alt', '');
+    expect(within(banner).queryByRole('img')).toBeNull();
+    // Square, like the original, so CSS scaling keeps its proportions.
+    expect(logo).toHaveClass(
+      'size-8',
+      'xs:size-10',
+      'md:size-12',
+      'object-contain',
+    );
+    expect(logo?.closest('h1')).toBeNull();
+  });
+
   it('has a main landmark containing the labeled map', () => {
     renderWithProviders(<App />);
 

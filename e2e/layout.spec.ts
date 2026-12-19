@@ -68,7 +68,7 @@ for (const [name, size] of Object.entries(viewports)) {
       }
     });
 
-    test('shows option text from tablet up and icons only on mobile', async ({
+    test('shows option text from 768 px up and icons only below it', async ({
       page,
     }) => {
       await page.goto('/');
@@ -77,7 +77,7 @@ for (const [name, size] of Object.entries(viewports)) {
       const box = await text.boundingBox();
       if (!box) throw new Error('Option text has no box.');
 
-      if (name === 'mobile') {
+      if (size.width < 768) {
         // Visually hidden but still the accessible name.
         expect(box.width).toBeLessThanOrEqual(2);
         await expect(

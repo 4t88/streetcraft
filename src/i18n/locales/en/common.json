@@ -1,29 +1,31 @@
 {
   "app": {
-    "name": "Streetcraft",
-    "documentTitle": "Streetcraft"
+    "name": "streetcraft.",
+    "documentTitle": "streetcraft.",
+    "wordmark": "streetcraft<period>.</period>",
+    "tagline": "i could make a better street than this"
   },
   "map": {
-    "title": "Map",
-    "surfaceLabel": "Interactive map",
-    "instructions": "Drag, or hold Space and drag, to pan. Use the mouse wheel or pinch to zoom. When the map has focus, the arrow keys pan. The plus and minus keys zoom.",
-    "controlsLabel": "Map view",
-    "zoomIn": "Zoom in",
-    "zoomOut": "Zoom out",
-    "zoomInHint": "Zoom in (+)",
-    "zoomOutHint": "Zoom out (−)",
-    "resetView": "Reset view",
-    "zoomLevel": "Zoom level",
+    "title": "map",
+    "surfaceLabel": "interactive map",
+    "instructions": "drag, or hold space and drag, to pan. use the mouse wheel or pinch to zoom. when the map has focus, the arrow keys pan. the plus and minus keys zoom.",
+    "controlsLabel": "map view",
+    "zoomIn": "zoom in",
+    "zoomOut": "zoom out",
+    "zoomInHint": "zoom in (+)",
+    "zoomOutHint": "zoom out (−)",
+    "resetView": "reset view",
+    "zoomLevel": "zoom level",
     "zoomPercent": "{{percent}}%",
-    "restoring": "Restoring the map…",
-    "failedTitle": "The map can't be displayed",
-    "failedBody": "Your browser couldn't provide a drawing surface for the map. This can happen after a graphics reset or when graphics memory runs low.",
-    "retry": "Try again"
+    "restoring": "restoring the map…",
+    "failedTitle": "the map can't be displayed",
+    "failedBody": "your browser couldn't provide a drawing surface for the map. this can happen after a graphics reset or when graphics memory runs low.",
+    "retry": "try again"
   },
   "theme": {
-    "legend": "Color theme",
-    "light": "Light",
-    "dark": "Dark",
-    "system": "System"
+    "legend": "color theme",
+    "light": "light",
+    "dark": "dark",
+    "system": "system"
   }
 }

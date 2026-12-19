@@ -9,6 +9,7 @@ import {
   createBrokenStorage,
   createMemoryStorage,
 } from '../../../test/storage';
+import { THEME_COLORS } from './themeColor';
 import { resolveTheme } from './themeStore';
 
 /**
@@ -39,6 +40,23 @@ function runInlineScript(fakeWindow: FakeWindow): string | null {
   ) => void;
   run(fakeWindow, document);
   return document.documentElement.getAttribute('data-theme');
+}
+
+/** The browser theme color the script left on the page's meta tag. */
+function themeColor(): string | null {
+  return (
+    document
+      .querySelector('meta[name="theme-color"]')
+      ?.getAttribute('content') ?? null
+  );
+}
+
+/** Puts a theme-color tag in the test page, as index.html has one. */
+function addThemeColorMeta(): void {
+  const meta = document.createElement('meta');
+  meta.name = 'theme-color';
+  meta.content = THEME_COLORS.light;
+  document.head.append(meta);
 }
 
 function fakeWindowWith(options: {
@@ -72,6 +90,12 @@ const storedValues: readonly (string | null)[] = [
 describe('inline theme script in index.html', () => {
   beforeEach(() => {
     document.documentElement.removeAttribute('data-theme');
+    document.head
+      .querySelectorAll('meta[name="theme-color"]')
+      .forEach((meta) => {
+        meta.remove();
+      });
+    addThemeColorMeta();
   });
 
   it('is an inline classic script, not a module', () => {
@@ -92,6 +116,7 @@ describe('inline theme script in index.html', () => {
           expect(runInlineScript(fakeWindowWith({ stored, systemDark }))).toBe(
             expected,
           );
+          expect(themeColor()).toBe(THEME_COLORS[expected]);
         },
       );
     },
@@ -104,6 +129,7 @@ describe('inline theme script in index.html', () => {
     };
 
     expect(runInlineScript(blocked)).toBe('dark');
+    expect(themeColor()).toBe(THEME_COLORS.dark);
   });
 
   it('still follows the system when reading the storage property throws', () => {
@@ -115,5 +141,24 @@ describe('inline theme script in index.html', () => {
     };
 
     expect(runInlineScript(blocked)).toBe('light');
+    expect(themeColor()).toBe(THEME_COLORS.light);
+  });
+
+  it('sets the dark theme color from the light default', () => {
+    const stored = JSON.stringify({ version: 1, theme: 'dark' });
+
+    expect(themeColor()).toBe(THEME_COLORS.light);
+    runInlineScript(fakeWindowWith({ stored, systemDark: false }));
+    expect(themeColor()).toBe(THEME_COLORS.dark);
+  });
+
+  it('still applies the theme when the page has no theme-color tag', () => {
+    document.head.querySelector('meta[name="theme-color"]')?.remove();
+    const stored = JSON.stringify({ version: 1, theme: 'dark' });
+
+    expect(runInlineScript(fakeWindowWith({ stored, systemDark: false }))).toBe(
+      'dark',
+    );
+    expect(themeColor()).toBeNull();
   });
 });

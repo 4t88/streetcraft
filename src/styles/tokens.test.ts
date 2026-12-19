@@ -155,9 +155,32 @@ describe('design tokens', () => {
 });
 
 describe('typography and motion tokens', () => {
-  it('uses a system font stack with no web font', () => {
+  it('uses the system font stack for interface text (D-43)', () => {
     expect(tokensCss).toMatch(/--font-sans:\s*system-ui/);
-    expect(tokensCss).not.toMatch(/@font-face|fonts\.googleapis/);
+  });
+
+  it('uses Manrope for the title only, falling back to the system stack (D-60)', () => {
+    expect(tokensCss).toMatch(
+      /--font-title:\s*'Manrope',\s*var\(--font-sans\);/,
+    );
+  });
+
+  it('keeps @font-face rules out of the token file', () => {
+    // The single Manrope @font-face lives in index.css; e2e/header.spec.ts
+    // checks it there, because unit tests load only this CSS file.
+    expect(tokensCss).not.toMatch(
+      /@font-face\s*\{|fonts\.googleapis|@import\s+url\(/,
+    );
+  });
+
+  it('adds only a header breakpoint at 360 px, leaving the D-46 breakpoints alone', () => {
+    const breakpoints = [
+      ...tokensCss.matchAll(/--breakpoint-([\w-]+):\s*([^;]+);/g),
+    ];
+
+    expect(breakpoints.map(([, name, value]) => [name, value])).toEqual([
+      ['xs', '22.5rem'],
+    ]);
   });
 
   it('sets motion durations to zero under prefers-reduced-motion', () => {

@@ -1,8 +1,12 @@
 import type { Page } from '@playwright/test';
 import type { ThemePreference } from '../src/persistence/preferences';
 
-/** Viewport sizes at the approved breakpoints (D-46). */
+/**
+ * Viewport sizes at the approved breakpoints (D-46), plus the narrowest
+ * supported phone width, where the header uses its smallest tier (D-58).
+ */
 export const viewports = {
+  narrow: { width: 320, height: 640 },
   mobile: { width: 390, height: 844 },
   tablet: { width: 820, height: 1180 },
   desktop: { width: 1280, height: 800 },

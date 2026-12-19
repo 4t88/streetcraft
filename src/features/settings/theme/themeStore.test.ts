@@ -8,6 +8,7 @@ import {
   createBrokenStorage,
   createMemoryStorage,
 } from '../../../test/storage';
+import { THEME_COLORS } from './themeColor';
 import { createThemeStore, resolveTheme, type ThemeStore } from './themeStore';
 
 const stores: ThemeStore[] = [];
@@ -17,15 +18,19 @@ function setup(
 ) {
   const media = createFakeMediaQuery(options.systemDark ?? false);
   const root = document.createElement('html');
+  const meta = document.createElement('meta');
+  meta.name = 'theme-color';
+  meta.content = THEME_COLORS.light;
   const storage =
     options.storage === undefined ? createMemoryStorage() : options.storage;
   const store = createThemeStore({
     storage,
     root,
     matchMedia: media.matchMedia,
+    themeColorMeta: meta,
   });
   stores.push(store);
-  return { store, media, root, storage };
+  return { store, media, root, storage, meta };
 }
 
 afterEach(() => {
@@ -137,6 +142,95 @@ describe('createThemeStore', () => {
     store.setPreference('dark');
 
     expect(store.getState().resolved).toBe('dark');
+  });
+
+  describe('browser theme color', () => {
+    it('applies the color of the resolved system theme on creation', () => {
+      const { meta } = setup({ systemDark: true });
+
+      expect(meta.content).toBe(THEME_COLORS.dark);
+    });
+
+    it('applies the color of a restored explicit preference', () => {
+      const storage = createMemoryStorage({
+        [PREFERENCES_STORAGE_KEY]: JSON.stringify({
+          version: 1,
+          theme: 'dark',
+        }),
+      });
+      const { meta } = setup({ storage, systemDark: false });
+
+      expect(meta.content).toBe(THEME_COLORS.dark);
+    });
+
+    it('updates the color with each explicit choice', () => {
+      const { store, meta } = setup({ systemDark: false });
+
+      store.setPreference('dark');
+      expect(meta.content).toBe(THEME_COLORS.dark);
+
+      store.setPreference('light');
+      expect(meta.content).toBe(THEME_COLORS.light);
+
+      store.setPreference('system');
+      expect(meta.content).toBe(THEME_COLORS.light);
+    });
+
+    it('follows live system changes in System mode', () => {
+      const { media, meta } = setup({ systemDark: false });
+
+      media.setMatches(true);
+      expect(meta.content).toBe(THEME_COLORS.dark);
+
+      media.setMatches(false);
+      expect(meta.content).toBe(THEME_COLORS.light);
+    });
+
+    it('ignores system changes after an explicit choice', () => {
+      const { store, media, meta } = setup({ systemDark: false });
+      store.setPreference('light');
+
+      media.setMatches(true);
+
+      expect(meta.content).toBe(THEME_COLORS.light);
+    });
+
+    it('falls back to the system color when the stored value is corrupt', () => {
+      const storage = createMemoryStorage({
+        [PREFERENCES_STORAGE_KEY]: '{not json',
+      });
+      const { meta } = setup({ storage, systemDark: true });
+
+      expect(meta.content).toBe(THEME_COLORS.dark);
+    });
+
+    it('keeps the color in step when storage is blocked', () => {
+      const { store, meta } = setup({
+        storage: createBrokenStorage(),
+        systemDark: true,
+      });
+      expect(meta.content).toBe(THEME_COLORS.dark);
+
+      store.setPreference('light');
+
+      expect(meta.content).toBe(THEME_COLORS.light);
+    });
+
+    it('works without a theme-color tag', () => {
+      const media = createFakeMediaQuery(false);
+      const root = document.createElement('html');
+      const store = createThemeStore({
+        storage: createMemoryStorage(),
+        root,
+        matchMedia: media.matchMedia,
+      });
+      stores.push(store);
+
+      expect(() => {
+        store.setPreference('dark');
+      }).not.toThrow();
+      expect(root.getAttribute('data-theme')).toBe('dark');
+    });
   });
 
   it('stops listening to the system on dispose', () => {

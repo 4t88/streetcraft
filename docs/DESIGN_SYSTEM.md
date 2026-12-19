@@ -33,9 +33,11 @@ Do not hardcode colors throughout components. Include semantic tokens and docume
 
 Tokens are defined in `src/styles/tokens.css`, which is the source of truth for every value. Light values live in an `@theme static` block; dark values override the same variables under `[data-theme='dark']`. Tailwind utilities (`bg-surface`, `text-fg`, `border-line`, ...) are generated from them, and components use only these utilities, never literal colors.
 
-Palette direction (D-42): a cool neutral light theme, a restrained deep teal-blue accent, a blue-slate dark theme, neutral road grays, and a colorblind-aware congestion palette.
+Palette direction (D-42, with the light theme set by D-59): a warm beige light theme, a restrained deep teal-blue accent, a blue-slate dark theme, neutral road grays, and a colorblind-aware congestion palette.
 
 The tokens are: `bg`, `surface`, `panel`, `line`, `line-strong` (surfaces and borders); `fg`, `fg-secondary`, `fg-muted` (text); `accent`, `accent-hover`, `on-accent`, `focus` (accent and focus ring); `map-bg`, `map-grid`, `map-grid-major`, `road`, `road-edge`, `junction` (map; the grid is decorative and stays fainter than roads); `vehicle-1` to `vehicle-3`; `congestion-free`, `congestion-moderate`, `congestion-heavy`, `congestion-severe`; and `selection`, `preview`, `invalid` (editing feedback). The vehicle token names are neutral placeholders until vehicle classes are decided (Phase 07/08).
+
+The title font stack is the `font-title` token (D-60).
 
 **Contrast expectations**, checked for both themes by `src/styles/tokens.test.ts`:
 
@@ -53,6 +55,18 @@ The congestion test checks brightness ordering, not a full color-vision-deficien
 ## 4. Layout
 
 Breakpoints (D-46): mobile below 768 px, tablet 768-1023 px, desktop 1024 px and above. They match Tailwind's `md` and `lg`. Controls are 44 px touch targets below desktop and compact on desktop.
+
+**Header (D-58).** The top bar shows the logo, the `streetcraft.` wordmark, and the tagline below it, with the theme switcher on the right. It is at most 72 px tall at every width; a browser test checks this, including at 320 px.
+
+| Width | Logo | Title | Tagline |
+|---|---|---|---|
+| 768 px and wider | 48 px | 24 px | 13 px |
+| Below 768 px | 40 px | 20 px | 12 px |
+| Below 360 px | 32 px | 18 px | 12 px |
+
+Below 768 px the theme options are icon-only, with 44 px touch targets. Below 360 px the header padding is 6 px top and bottom and 8 px left and right, with 6 px gaps.
+
+*Known limitation:* the tagline uses the system font, so its width depends on the platform. Where the system font is DejaVu Sans (common on Linux), the tagline needs about 129 px for two lines but has 122 px at 320 px, so from about 320 to 328 px it wraps to three lines and the header grows to about 76 px. Noto Sans, Liberation Sans, and similar fonts fit with about 10 px to spare. This was accepted instead of tightening the tagline's letter spacing, which would crowd it on other fonts. CI installs Noto Sans so the browser tests measure a consistent font.
 
 Phase 02 implements only the top bar and a labeled map placeholder. The tool rail, inspector, and timeline below are added by the phases that give them content; they are not shown empty.
 
@@ -99,7 +113,7 @@ Accessible names are required props: `Button` takes its visible text, `IconButto
 
 ## 7. Typography
 
-Use the system sans-serif font stack (D-43); no font is downloaded. Use a small, consistent type scale: the Tailwind sizes `text-sm`, `text-base`, and `text-lg`. Avoid excessive weights and oversized headings in the editor.
+Interface text uses the system sans-serif font stack (D-43). The one exception is the application title `streetcraft.`, which uses Manrope Bold (D-60) through the `font-title` token, falling back to the system stack if the font does not load. The title is weight 700 with −0.02em letter spacing; the tagline is the system font in italic. Use a small, consistent type scale: the Tailwind sizes `text-sm`, `text-base`, and `text-lg`. The brand header uses its own sizes (D-58), outside this scale. Avoid excessive weights and oversized headings in the editor. English interface text is lowercase (D-58).
 
 ## 8. Visual QA
 
@@ -114,3 +128,12 @@ At each phase, inspect:
 - Invalid placement
 - Paused and running simulation
 - Reduced-motion preference
+
+## 9. Brand
+
+Brand decisions are recorded in D-58.
+- **Logo:** the official `public/brand/streetcraft-logo.png`, used unmodified. It is scaled with CSS and always keeps its original aspect ratio; the file is never recolored, cropped, stretched, resized, or edited. Resized copies and other derived images need separate approval.
+- **Favicon:** the same original PNG.
+- **Wordmark:** `streetcraft.` in Manrope Bold, with the period in `accent`. The logo and the wordmark are separate elements.
+- **Tagline:** `i could make a better street than this`, without quotation marks, italic, in `fg-muted`, visible at every width.
+- **Browser color:** `theme-color` `#faf7ef` (light) and `#16202a` (dark).

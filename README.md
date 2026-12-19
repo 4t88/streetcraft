@@ -138,3 +138,5 @@ Streetcraft is directed by a person and developed with AI assistance. Contributi
 ## License
 
 `GPL-3.0-only`. See `LICENSE`.
+
+The bundled Manrope font in `public/fonts/manrope/` is not part of Streetcraft's GPL code. It is licensed under the SIL Open Font License 1.1, included as `public/fonts/manrope/OFL.txt`.
