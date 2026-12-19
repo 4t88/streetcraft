@@ -61,11 +61,11 @@ jobs:
           <!DOCTYPE fontconfig SYSTEM "fonts.dtd">
           <fontconfig>
             <match target="pattern">
-              <test qual="any" name="family"><string>sans-serif</string></test>
+              <test qual="first" name="family"><string>sans-serif</string></test>
               <edit name="family" mode="prepend_first" binding="strong"><string>Noto Sans</string></edit>
             </match>
             <match target="pattern">
-              <test qual="any" name="family"><string>system-ui</string></test>
+              <test qual="first" name="family"><string>system-ui</string></test>
               <edit name="family" mode="prepend_first" binding="strong"><string>Noto Sans</string></edit>
             </match>
           </fontconfig>
