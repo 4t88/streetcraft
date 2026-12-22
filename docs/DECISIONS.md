@@ -386,6 +386,7 @@ A placement or edit is rejected, with a clear message and without changing anyth
 - make two roads cross at an acute angle below 15° between their centerlines at an interior crossing, where the crossing point lies strictly inside both roads.
 The 15° rule does not apply to bends where roads meet at a shared endpoint. Disconnected roads, separate network components, and dead ends are warnings, not errors: they are shown but never block editing. The 10 m and 15° values are tunable constants.
 *Affects:* `EDITOR_SPEC.md`, `ARCHITECTURE.md`.
+*Clarified 2026-12-21 (PR review): like the other D-61 predicates, the 15° check is an exact integer comparison with no rounded constant (`ARCHITECTURE.md` section 4). Changing the threshold requires a new exact test for the new angle.*
 
 **D-63 — Editor state and history.**
 Editor state (active tool, selection, editing cursor, unfinished road, and the current road collection with its history) is held in a Zustand store, which is added in Phase 04 as part of the approved stack. Road graph derivation, geometry, validation, and history are pure TypeScript, independent of Zustand and React, and testable in Vitest without a browser. Every committed action (adding, erasing, or changing a road) is one history step that records the road collection before and after it. Undo and redo restore the exact road collection; the graph is derived again from it. History holds at most 100 steps; the oldest step is dropped beyond that.
