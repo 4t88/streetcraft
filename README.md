@@ -129,7 +129,7 @@ All user-facing text lives in `src/i18n/locales/`; see `docs/I18N.md`. Deploymen
 
 Streetcraft is directed by a person and developed with AI assistance. Contributions differ from phase to phase, and not every contributor works on every phase; each pull request describes who contributed to that phase.
 
-- **vysterical: Project Director.** Originated and directs the project vision, and establishes its requirements, priorities, roadmap, and phase planning. Coordinates the work and is responsible for reviews, approvals, and final decisions.
+- **4t88: Project Director.** Originated and directs the project vision, and establishes its requirements, priorities, roadmap, and phase planning. Coordinates the work and is responsible for reviews, approvals, and final decisions.
 - **Claude Opus 5.5 (Anthropic): Technical Implementation.** Substantial implementation work, architecture, complex technical reasoning, debugging, and testing.
 - **Claude Sonnet (Anthropic): Design and Implementation.** Design contributions and the implementation of Phase 02, the design system and application shell.
 - **Claude Haiku (Anthropic): Quick Fixes.** Smaller, straightforward fixes and targeted tasks.

@@ -23,6 +23,7 @@ Vite + React single-page application, strict TypeScript, Tailwind CSS, and CSS-v
 **D-02 — Repository and license.**
 Use the existing repository `vysterical/streetcraft`, licensed `GPL-3.0-only`. Use feature branches and pull requests into `main`. No new repository and no license change.
 *Affects:* `DEPLOYMENT.md`, `CLAUDE.md`, `README.md`.
+*Clarified 2026-12-21: the GitHub account was renamed from `vysterical` to `4t88`, so the repository is now `4t88/streetcraft`. It is the same repository (GitHub repository ID 1498492249) with the same history and the same `GPL-3.0-only` license; no new repository was created and nothing was transferred.*
 
 **D-03 — No backend.**
 No backend, accounts, or analytics. Saving is local-first.
