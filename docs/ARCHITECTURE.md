@@ -8,7 +8,7 @@ The stack below is approved in `docs/DECISIONS.md`. Changing it requires a new r
 - React + TypeScript strict mode, TypeScript `~6.0.3` (D-40)
 - Tailwind CSS for layout and utility styling, with CSS variables for design tokens (D-01; introduced in Phase 02, D-36)
 - Canvas 2D for map and vehicle rendering, behind a `MapRenderer` interface; PixiJS is reconsidered only if the Phase 09 D-18 measurement fails because of rendering (D-55, resolving OQ-05)
-- Zustand for UI/editor state; simulation state must remain in the simulation engine, not in React component state
+- Zustand for UI/editor state, added in Phase 04 (D-63); simulation state must remain in the simulation engine, not in React component state. Road graph, geometry, validation, and history logic stay pure TypeScript, independent of Zustand and React (D-63)
 - Zod for import/export validation and runtime boundary checks
 - i18next + react-i18next for localization (D-26)
 - lucide-react for icons (D-44)
@@ -70,9 +70,10 @@ The exact timestep and performance budget must be validated through benchmarks r
 ## 4. Data model (initial proposal)
 
 - `CityProject`: id, schemaVersion, name, createdAt, updatedAt, settings, map, demandProfile.
-- `RoadNode`: id, x, y, nodeKind, connectedRoadIds.
-- `RoadEdge`: id, fromNodeId, toNodeId, lanesPerDirection (1–2), oneWay, roadClass (`local` | `arterial`), length. A straight segment between grid-snapped endpoints (D-15). Speed limit is derived from road class (Local 40 km/h, Arterial 60 km/h) and is not stored per edge (D-16, D-35).
-- `Intersection`: derived or explicitly modeled node with control policy: priority control or fixed-time signals (D-09). Crossing roads always create an intersection; there are no bridges (D-15).
+- `Road` (stored): id, start and end grid points, lanesPerDirection (1–2), oneWay (traffic flows from start to end), roadClass (`local` | `arterial`). A straight segment between grid-snapped endpoints (D-15). This is what the user draws and erases (D-65), and what undo and redo restore (D-63). Speed limit and priority are derived from road class (Local 40 km/h, Arterial 60 km/h) and are not stored (D-16, D-35).
+- `RoadNode` (derived): id, exact position, connected edges. Every road endpoint and every point where two roads meet or cross (D-61).
+- `RoadEdge` (derived): id, source road id, fromNodeId, toNodeId, length. The part of a road between two consecutive nodes on it; it takes its class, lanes, and direction from its road.
+- `Intersection`: a derived node where roads cross or three or more road directions meet, with a control policy: priority control or fixed-time signals (D-09), editable from Phase 07 (D-67). Crossing roads always create an intersection; there are no bridges (D-15).
 - `Vehicle`: id, originNodeId, destinationNodeId, currentEdgeId, lane, progress, speed, route, vehicleClass, driver traits. The lane is chosen on entering a road and does not change mid-road (D-04). Driver traits are fixed for the trip; in the original roadmap phases 00–13 every vehicle has the Compliant traits (D-48).
 - `DemandZone`: id, kind (`residential` | `commercial`), attached road node id, trip weight (D-08).
 - `DemandProfile`: time intervals, zone weights, vehicle rate, vehicle mix. The default profile has morning and evening peaks (D-08).
@@ -82,6 +83,33 @@ Seeded randomness must not depend on evaluation order: a vehicle's random decisi
 - `SimulationMetrics`: throughput, mean travel time, queue length, congestion, active vehicles.
 
 Do not store redundant topology if it can be derived safely. Document coordinate units and graph invariants.
+
+### Road graph (D-61, D-62)
+
+**Numeric representation.**
+- One grid unit is the minor grid spacing, 10 m (D-56). Road endpoints are stored as integer grid indices `(i, j)`; the point is at `(10·i, 10·j)` meters, y pointing down.
+- Two roads with grid endpoints meet, if at all, at a point with rational coordinates. A derived node position is stored exactly as three integers `(nx, ny, d)` in grid units, meaning `(nx/d, ny/d)`, normalized so that `d > 0` and `gcd(nx, ny, d) = 1`. A node whose normalized `d` is 1 is a grid point.
+- Geometric predicates (orientation, whether segments intersect, the intersection point, overlap, edge length, crossing angle) use BigInt integer arithmetic and are exact. A crossing point is always computed from the two roads' original grid endpoints, never from an earlier derived point, so repeated splitting never accumulates error.
+- The 10 m minimum edge length is checked exactly as a squared length of at least 1 grid unit². The 15° minimum crossing angle is checked exactly, with integers only and no rounded constant. Let `u` and `v` be the two roads' integer direction vectors, `a = |cross(u, v)|` and `b = |dot(u, v)|`. The acute angle θ between the roads satisfies tan θ = a / b (90° when `b = 0`), and tan 15° = 2 − √3, so θ ≥ 15° exactly when `a ≥ (2 − √3)·b`, that is when `√3·b ≥ 2b − a`. With `k = 2b − a`, the angle is at least 15° when `k ≤ 0`, or otherwise when `3·b² ≥ k²`; for `k > 0` both sides of `√3·b ≥ k` are non-negative, so squaring keeps the comparison. Two integer vectors never meet at exactly 15°, because tan 15° is irrational. The test is derived for 15°: D-62 makes the threshold tunable, but a different threshold needs its own exact test, never a rounded constant.
+- Floating-point positions for drawing and for the simulation are derived as `10·nx / d` meters with a single correctly rounded division, which gives the same result in every browser. Floating-point values are never used to decide topology.
+
+**Identifiers.**
+- Road IDs are generated by the editor when a road is created, in a fixed format such as `r<n>` (the exact format is recorded here in Phase 04), and stay the same while the road exists (D-61). Within an editing session a road ID is never reused: the counter only increases, and undo and redo do not rewind it. The guarantee does not extend across sessions: when a project is loaded, the counter starts above the highest road ID present, and the counter is not saved. This relies on undo history and references to deleted roads not being persisted (D-70).
+- Node IDs are canonical geometry: `g:<i>,<j>` for a grid point and `x:<nx>,<ny>,<d>` for any other point, using the normalized form.
+- Edge IDs are `<roadId>:<a>-<b>`, where `a` and `b` are the exact positions where the edge starts and ends along its road, as normalized fractions of the road from its start endpoint (`0` and `1` for the ends).
+- Because IDs come only from roads and geometry, deriving the graph from the same roads in any order gives identical nodes, edges, and IDs.
+
+**Invariants**, maintained by the editor and checked by unit tests:
+1. Every road has two distinct grid endpoints.
+2. No two roads overlap: two roads on the same line share at most one point.
+3. The nodes are exactly the road endpoints and the points where two roads meet or cross, each appearing once.
+4. Each road is split at every node on it. Its edges, ordered along the road, cover it exactly, without gaps or overlaps.
+5. Every edge belongs to exactly one road, connects two distinct nodes, and is at least 10 m long.
+6. Two edges share at most one endpoint and never cross between nodes, so the graph is planar.
+7. Where two roads cross at a point strictly inside both, the acute angle between their centerlines is at least 15° (D-62).
+8. The graph is a pure function of the road collection: the same roads give the same graph and IDs regardless of their order.
+
+Disconnected roads, separate components, and dead ends are allowed and reported as warnings (D-62).
 
 ## 5. Rendering and performance
 

@@ -33,7 +33,7 @@ Do not hardcode colors throughout components. Include semantic tokens and docume
 
 Tokens are defined in `src/styles/tokens.css`, which is the source of truth for every value. Light values live in an `@theme static` block; dark values override the same variables under `[data-theme='dark']`. Tailwind utilities (`bg-surface`, `text-fg`, `border-line`, ...) are generated from them, and components use only these utilities, never literal colors.
 
-Palette direction (D-42, with the light theme set by D-59): a warm beige light theme, a restrained deep teal-blue accent, a blue-slate dark theme, neutral road grays, and a colorblind-aware congestion palette.
+Palette direction (D-42, with the light theme set by D-59 and road colors by D-69): a warm beige light theme, a restrained deep teal-blue accent, a blue-slate dark theme, roads whose edge carries the contrast (a warm near-white road with a warm-gray edge in the light theme, slate grays with a light edge in the dark theme), and a colorblind-aware congestion palette.
 
 The tokens are: `bg`, `surface`, `panel`, `line`, `line-strong` (surfaces and borders); `fg`, `fg-secondary`, `fg-muted` (text); `accent`, `accent-hover`, `on-accent`, `focus` (accent and focus ring); `map-bg`, `map-grid`, `map-grid-major`, `road`, `road-edge`, `junction` (map; the grid is decorative and stays fainter than roads); `vehicle-1` to `vehicle-3`; `congestion-free`, `congestion-moderate`, `congestion-heavy`, `congestion-severe`; and `selection`, `preview`, `invalid` (editing feedback). The vehicle token names are neutral placeholders until vehicle classes are decided (Phase 07/08).
 
@@ -49,6 +49,24 @@ The title font stack is the `font-title` token (D-60).
 | `vehicle-*` and `congestion-*` against `road` | 3:1 |
 | `selection`, `preview`, `invalid` against `map-bg` | 3:1 |
 | Adjacent congestion levels | 1.2:1, in one brightness direction |
+
+**Road contrast (D-69).** The road colors and these additional pairs are applied to `tokens.css` and `tokens.test.ts` at the start of Phase 04, before roads are first rendered:
+
+| Pair | Minimum |
+|---|---|
+| `road-edge` against `map-bg`, `road`, and `junction` | 3:1 |
+| `vehicle-*` and `congestion-*` against `junction` | 3:1 |
+| `selection`, `preview`, `invalid` against `road` | 3:1 |
+
+The road fill against `map-bg` has no minimum: the road edge carries the contrast. The decorative grid must stay fainter than the road edge against `map-bg`.
+
+### Roads on the map (D-66, D-69)
+
+- Roads are drawn at their real width: lanes are 3.5 m; a two-way road is lanes per direction × 2 × 3.5 m wide, a one-way road its lanes × 3.5 m.
+- Each road has an edge on both sides in `road-edge`, at least 1.5 CSS pixels wide at every zoom level. The edge carries the 3:1 contrast against the map; the fill (`road`) keeps vehicles, congestion, and editing feedback readable. Junctions use the road fill, so an intersection reads as one surface.
+- Arterial roads have a visibly thicker edge than Local roads. The exact widths are recorded here when Phase 04 implements them.
+- Selection, placement preview, and invalid placement are drawn over the road fill or the map, separated from the road edge: against `road-edge` they reach only 1.1–1.4:1.
+- Forced-colors mode: road fill `Canvas`, road edge `CanvasText`, selection `Highlight`; other editing feedback uses system colors and is distinguished by line style.
 
 The congestion test checks brightness ordering, not a full color-vision-deficiency simulation. Status must never rely on color alone: later phases pair these colors with shapes or patterns, and the final congestion visualization is validated in Phase 09.
 
@@ -88,7 +106,7 @@ Mobile:
 
 ## 5. Components
 
-Components are built in the phase that first uses them (D-41). Phase 02 builds `Button`, `IconButton`, `SegmentedControl`, `VisuallyHidden`, and `Panel` in `src/components/`; the rest of this list is built later. Whether to adopt a component library for Dialog, Popover, Tooltip, and Slider is undecided (OQ-13).
+Components are built in the phase that first uses them (D-41). Phase 02 builds `Button`, `IconButton`, `SegmentedControl`, `VisuallyHidden`, and `Panel` in `src/components/`; the rest of this list is built later. Whether to adopt a component library for Dialog, Popover, Tooltip, and Slider is undecided (OQ-13). Phase 04 needs none of them: editor tools use visible labels with their shortcuts and a help panel instead of tooltips (D-68).
 
 The full list:
 - Button, IconButton, Toggle, SegmentedControl, Slider

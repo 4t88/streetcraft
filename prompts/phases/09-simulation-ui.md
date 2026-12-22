@@ -7,9 +7,9 @@ Act as the senior engineer responsible for this phase of Streetcraft. Follow `CL
 This is an approval-gated project. Read the project docs and inspect the current repository before making changes. The current phase is the only authorized scope.
 
 ## TASK
-Connect the engine to the renderer and UI. Implement moving vehicles, start/pause/reset, speed controls, demand controls, supported intersection controls, and live metrics. Use interpolation and avoid per-vehicle React renders.
+Connect the engine to the renderer and UI. Implement moving vehicles, start/pause/reset, speed controls, demand controls, Run-mode display of the intersection control settings added in Phase 07 (D-67; no new intersection behavior), and live metrics. Use interpolation and avoid per-vehicle React renders.
 
-Applicable decisions (`docs/DECISIONS.md`): D-06, D-07, D-11, D-12, D-14, D-17, D-18, D-21, D-39, D-55.
+Applicable decisions (`docs/DECISIONS.md`): D-06, D-07, D-11, D-12, D-14, D-17, D-18, D-21, D-39, D-55, D-67.
 - Separate Design and Run modes; editing during a run asks for confirmation and then ends the run (D-14, D-39).
 - P plays and pauses (D-17). Normal speeds 0.5×–4×; display the actual achieved speed (D-06, D-07).
 - Report gridlock in the UI without auto-pausing (D-11, D-12).
