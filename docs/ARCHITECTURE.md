@@ -88,6 +88,7 @@ Do not store redundant topology if it can be derived safely. Document coordinate
 
 **Numeric representation.**
 - One grid unit is the minor grid spacing, 10 m (D-56). Road endpoints are stored as integer grid indices `(i, j)`; the point is at `(10·i, 10·j)` meters, y pointing down.
+- Endpoint range (D-71): `i` and `j` are integers from −1,000 to +1,000 inclusive (±10,000 m on each axis), the square the camera center is limited to. The limit is derived as `MAX_ENDPOINT_GRID_INDEX = MAX_CENTER_DISTANCE_M / GRID_MINOR_SPACING_M` and is checked before conversion to BigInt. Derived crossing points lie on roads, so they are always inside the range. At this range every integer in the exact geometry, and `10·nx` in the float derivation below, stays more than 37,000 times below 2^53.
 - Two roads with grid endpoints meet, if at all, at a point with rational coordinates. A derived node position is stored exactly as three integers `(nx, ny, d)` in grid units, meaning `(nx/d, ny/d)`, normalized so that `d > 0` and `gcd(nx, ny, d) = 1`. A node whose normalized `d` is 1 is a grid point.
 - Geometric predicates (orientation, whether segments intersect, the intersection point, overlap, edge length, crossing angle) use BigInt integer arithmetic and are exact. A crossing point is always computed from the two roads' original grid endpoints, never from an earlier derived point, so repeated splitting never accumulates error.
 - The 10 m minimum edge length is checked exactly as a squared length of at least 1 grid unit². The 15° minimum crossing angle is checked exactly, with integers only and no rounded constant. Let `u` and `v` be the two roads' integer direction vectors, `a = |cross(u, v)|` and `b = |dot(u, v)|`. The acute angle θ between the roads satisfies tan θ = a / b (90° when `b = 0`), and tan 15° = 2 − √3, so θ ≥ 15° exactly when `a ≥ (2 − √3)·b`, that is when `√3·b ≥ 2b − a`. With `k = 2b − a`, the angle is at least 15° when `k ≤ 0`, or otherwise when `3·b² ≥ k²`; for `k > 0` both sides of `√3·b ≥ k` are non-negative, so squaring keeps the comparison. Two integer vectors never meet at exactly 15°, because tan 15° is irrational. The test is derived for 15°: D-62 makes the threshold tunable, but a different threshold needs its own exact test, never a rounded constant.
@@ -108,6 +109,7 @@ Do not store redundant topology if it can be derived safely. Document coordinate
 6. Two edges share at most one endpoint and never cross between nodes, so the graph is planar.
 7. Where two roads cross at a point strictly inside both, the acute angle between their centerlines is at least 15° (D-62).
 8. The graph is a pure function of the road collection: the same roads give the same graph and IDs regardless of their order.
+9. Every road endpoint lies within the D-71 range.
 
 Disconnected roads, separate components, and dead ends are allowed and reported as warnings (D-62).
 
