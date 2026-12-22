@@ -2,7 +2,7 @@
 
 ## 1. Repository
 
-- The repository is `vysterical/streetcraft` on GitHub, licensed `GPL-3.0-only` (D-02, D-37). Do not create a new repository or change the license.
+- The repository is `4t88/streetcraft` on GitHub, licensed `GPL-3.0-only` (D-02, D-37). Do not create a new repository or change the license.
 - Use `main` as the production branch.
 - Use feature branches for phase work.
 - Commit in small, reviewable units.
