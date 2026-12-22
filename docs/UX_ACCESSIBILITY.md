@@ -21,12 +21,14 @@ Suggested shortcuts, subject to conflict checks:
 - `Ctrl/Cmd + Z`: undo
 - `Ctrl/Cmd + Shift + Z`: redo
 - `+` / `-`: zoom
-- Arrow keys: pan the focused map (D-57)
+- Arrow keys: pan the focused map (D-57). While an editing tool (Select, Road, or Erase) is active, they move the grid-aligned editing cursor in 10 m steps instead; in the Pan mode they keep panning (D-64)
+- Shift + arrow keys: pan the map while an editing tool is active (D-64)
+- `Enter`: in the road tool, start or finish a road at the editing cursor; in the select tool, select the road under it (D-64)
 - `P`: play/pause, only when focus is not in a text input (D-17)
 
 Space is reserved for Space + drag panning (D-17), so it is not used for play/pause. A shortcut for switching between Design and Run modes is not yet chosen (OQ-10).
 
-Display shortcuts in tooltips and a help panel.
+Show shortcuts next to the visible tool labels and in a help panel, and expose them to assistive technology (for example with `aria-keyshortcuts`). Phase 04 uses no tooltips (D-68).
 
 ## 3. Accessibility
 
@@ -46,9 +48,11 @@ Display shortcuts in tooltips and a help panel.
 
 Desktop is the primary editing target. Tablet should support core editing with adaptive panels. Mobile is view-only in v1 (D-20): users can view and navigate the map but cannot edit. Do not promise editing on mobile.
 
+On tablets a one-finger tap acts as a click for the active tool (in the Road tool it places a road point), a one-finger drag pans, and a two-finger pinch zooms; taps and drags are told apart reliably (D-64).
+
 ## 5. Onboarding
 
-**Deferred beyond the MVP (D-21).** The guided tutorial below is kept as the intended design for a later approved phase. Until then, the editor's empty-state hints and tooltips must make primary actions discoverable on their own.
+**Deferred beyond the MVP (D-21).** The guided tutorial below is kept as the intended design for a later approved phase. Until then, the editor's empty-state hints, visible tool labels, and help panel must make primary actions discoverable on their own (D-68).
 
 Provide a short optional guided first-run flow:
 1. Draw a road.

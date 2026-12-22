@@ -218,6 +218,7 @@ Build only `Button`, `IconButton`, `SegmentedControl`, `VisuallyHidden`, and `Pa
 A cool neutral light theme, a restrained deep teal-blue accent, a blue-slate dark theme, neutral road grays, and a colorblind-aware congestion palette. Final values are checked by an automated contrast test and reviewed from screenshots.
 *Affects:* `DESIGN_SYSTEM.md`, `src/styles/tokens.css`.
 *Light-theme part superseded by D-59. The accent, dark-theme, road, and congestion directions still apply.*
+*Road-color direction amended by D-69. The accent, dark-theme surface, and congestion directions are unchanged.*
 
 **D-43 — Typography.**
 Use the system sans-serif font stack. No font dependency.
@@ -267,6 +268,7 @@ One world unit is one meter. The y axis points down, as on screen. The grid has 
 **D-57 — Map navigation in Phase 03.**
 Space + drag and middle-button drag always pan (D-17). Until Phase 04 adds editing tools, left-button drag also pans; Phase 04 assigns left-drag to the active tool. The mouse wheel and trackpad pinch zoom around the pointer. On touch screens one finger pans and two fingers pinch-zoom around their midpoint; panning and zooming are viewing, so they are available on mobile (D-20). When the map has focus, the arrow keys pan; `+` and `-` zoom unless focus is in a text field or a modifier key is held. On-screen controls provide Zoom out, the current zoom level, Zoom in, and Reset view, as the non-gesture path required by `UX_ACCESSIBILITY.md`.
 *Affects:* `EDITOR_SPEC.md`, `UX_ACCESSIBILITY.md`, `prompts/phases/04-road-editor.md`.
+*Amended by D-64 for editing: left-button input goes to the active tool, arrow keys move the editing cursor while an editing tool is active, and on tablets a one-finger tap places road points. Viewing navigation is otherwise unchanged.*
 
 ---
 
@@ -347,6 +349,7 @@ The light theme becomes a soft, warm beige. These eleven tokens change:
 
 All other light-theme tokens (accent, focus, road, vehicle, congestion, and editing feedback) and the entire dark theme are unchanged. The new values must pass the existing contrast test (`src/styles/tokens.test.ts`). Road colors stay governed by OQ-14; warmer road grays are considered in Phase 04.
 *Affects:* `DESIGN_SYSTEM.md`, `src/styles/tokens.css`.
+*Road colors: OQ-14 is resolved by D-69.*
 
 **D-60 — Title font: Manrope Bold (amends D-43).**
 The application title `streetcraft.` uses Manrope Bold (weight 700). All other text, including the tagline, keeps the system font stack (D-43).
@@ -362,6 +365,89 @@ The application title `streetcraft.` uses Manrope Bold (weight 700). All other t
 *Loading:* an `@font-face` rule with `font-display: swap` and a preload link in `index.html`. If Manrope does not load, the title uses the system font stack. The font stack is a `font-title` design token.
 
 *Affects:* `DESIGN_SYSTEM.md`, `README.md` (License), `index.html`, `src/styles/tokens.css`, `public/fonts/manrope/`.
+
+---
+
+## Phase 04 planning decisions (approved 2026-12-19)
+
+These decisions resolve OQ-12 and OQ-14 and the questions raised by the Phase 04 inspection. They are recorded before Phase 04 starts; nothing in them is implemented yet.
+
+**D-61 — Road graph: stored roads, derived graph, exact geometry (resolves OQ-12).**
+The editor stores only the roads the user draws. Each road has a stable ID, two distinct endpoints on grid points stored as integer grid indices, and its properties (class, lanes per direction, one-way and its direction). Nodes, edges, crossings, and T-junctions are derived from the roads by a pure, deterministic function, using exact rational coordinates and BigInt geometric predicates. A crossing between grid points becomes an exact intersection node; no crossing is rejected, snapped, or approximated because it falls between grid points. Node IDs come from canonical geometry, and edge IDs from the source road's ID and the canonical interval of the road the edge covers, so neither depends on the order roads were drawn or processed. The representation, IDs, and graph invariants are specified in `ARCHITECTURE.md` section 4.
+*Alternatives rejected:* rejecting placements whose crossings fall between grid points (almost every diagonal road would be blocked, contradicting D-15); snapping crossings to the grid (bends roads, contradicting D-15); floating-point coordinates with a merge tolerance (order-dependent and ambiguous: in a sampled test of 1,842 sets of three roads that cross exactly at one point between grid points, floating-point arithmetic disagreed about the shared point in 62.9% of cases, which would create duplicate nodes and tiny edges).
+*Tradeoffs:* exact BigInt predicates are slower than floating-point math; they run when roads are edited or loaded, not every frame, and Phase 04 measures them with about 1,500 roads. Derived node and edge IDs change when the geometry that defines them changes, so data attached to them in later phases must handle that.
+*Affects:* `ARCHITECTURE.md`, `EDITOR_SPEC.md`, `prompts/phases/04-road-editor.md`.
+
+**D-62 — Road placement validation.**
+A placement or edit is rejected, with a clear message and without changing anything, when it would:
+- give a road two identical endpoints;
+- overlap an existing road, meaning two roads on the same line share more than a single point (an identical road is an overlap);
+- create any derived edge shorter than 10 m, anywhere in the network, including edges of existing roads split by the new road;
+- make two roads cross at an acute angle below 15° between their centerlines at an interior crossing, where the crossing point lies strictly inside both roads.
+The 15° rule does not apply to bends where roads meet at a shared endpoint. Disconnected roads, separate network components, and dead ends are warnings, not errors: they are shown but never block editing. The 10 m and 15° values are tunable constants.
+*Affects:* `EDITOR_SPEC.md`, `ARCHITECTURE.md`.
+
+**D-63 — Editor state and history.**
+Editor state (active tool, selection, editing cursor, unfinished road, and the current road collection with its history) is held in a Zustand store, which is added in Phase 04 as part of the approved stack. Road graph derivation, geometry, validation, and history are pure TypeScript, independent of Zustand and React, and testable in Vitest without a browser. Every committed action (adding, erasing, or changing a road) is one history step that records the road collection before and after it. Undo and redo restore the exact road collection; the graph is derived again from it. History holds at most 100 steps; the oldest step is dropped beyond that.
+*Affects:* `ARCHITECTURE.md`, `EDITOR_SPEC.md`.
+
+**D-64 — Editing input: keyboard and tablet (amends D-57 for editing).**
+Keyboard, while the map has focus and an editing tool is active:
+- The arrow keys move a visible, grid-aligned editing cursor in 10 m steps.
+- Shift + arrow keys pan the map.
+- In the Road tool, Enter starts a road at the cursor, and Enter again finishes it there.
+- In the Select tool, Enter selects the road under the cursor.
+- Escape cancels an unfinished road.
+- Delete or Backspace deletes the selected road (D-65).
+Outside editing contexts, keyboard navigation is unchanged from D-57: the arrow keys pan the focused map, and `+` and `-` zoom.
+Tablet touch: a one-finger tap places road points; a one-finger drag pans; a two-finger pinch zooms. Taps and drags are told apart reliably by movement and time thresholds, which are tunable constants. Desktop and tablet support editing; mobile stays view-only (D-20).
+*Affects:* `EDITOR_SPEC.md`, `UX_ACCESSIBILITY.md`, `prompts/phases/04-road-editor.md`.
+*Clarified 2026-12-21 (documentation review): the editing tools are Select, Road, and Erase. Pan is a navigation mode, not an editing tool; while it is active the keyboard works as outside editing contexts (D-57), so the arrow keys pan. On tablets a one-finger tap acts as a click for the active tool (in the Road tool it places a road point); a one-finger drag pans and a two-finger pinch zooms, as above.*
+
+**D-65 — Erasing removes whole roads.**
+The Erase tool, and Delete or Backspace on a selected road, remove the entire road as the user drew it, never a single derived edge. Roads that were split by the removed road are re-derived without those splits.
+*Rationale:* removing only part of a road could leave an endpoint between grid points, which D-15 does not allow.
+*Affects:* `EDITOR_SPEC.md`.
+
+**D-66 — Road width and road class appearance.**
+Lanes are 3.5 m wide. A two-way road is lanes per direction × 2 × 3.5 m wide; a one-way road is its number of lanes × 3.5 m wide. Roads are drawn at this width in world meters. Arterial roads have a visibly thicker edge than Local roads, so the class does not depend on color alone. The exact edge widths are documented in `DESIGN_SYSTEM.md` when they are implemented in Phase 04.
+*Affects:* `DESIGN_SYSTEM.md`, `EDITOR_SPEC.md`.
+
+**D-67 — Intersection control settings in Phase 07.**
+Phase 04 derives intersections and may display them, but exposes no intersection control settings, because they have no behavior until the simulation implements them. Editable intersection control (priority control or fixed-time signals, D-09) is added in Phase 07.
+*Affects:* `EDITOR_SPEC.md`, `prompts/phases/04-road-editor.md`, `prompts/phases/07-vehicles-intersections.md`.
+
+**D-68 — Visible tool labels and a help panel instead of tooltips.**
+Editor tools show visible text labels together with their keyboard shortcuts, and a help panel lists every shortcut. Controls keep accessible names, and their shortcuts are also exposed to assistive technology (for example with `aria-keyshortcuts`). Phase 04 uses no tooltip widget, so it does not need to decide OQ-13, which stays open for the first phase that needs a Dialog, Popover, Tooltip, or Slider.
+*Affects:* `EDITOR_SPEC.md`, `UX_ACCESSIBILITY.md`, `DESIGN_SYSTEM.md`.
+
+**D-69 — Road colors: the road edge carries the contrast (resolves OQ-14; amends the road-color direction of D-42).**
+A road fill alone cannot reach 3:1 against the map and also keep 3:1 for every vehicle and congestion color drawn on it. In the light theme that needs a relative luminance of at most 0.239 and at least 0.584 at once; in the dark theme at least 0.129 and at most 0.089. Roads are therefore drawn with an edge on both sides that carries the 3:1 contrast against the map, and a fill chosen for the colors drawn on it. Junctions use the road fill, so an intersection reads as one road surface.
+
+| Token | Light (previous → new) | Dark (previous → new) |
+|---|---|---|
+| `road` | `#c3ccd5` → `#fbf8f1` | `#47535f` → `#43494e` |
+| `road-edge` | `#7d8996` → `#7a7464` | `#2b353f` → `#9da3a8` |
+| `junction` | `#d6dde4` → `#fbf8f1` | `#56636f` → `#43494e` |
+
+Contrast of the new values, light / dark: `road-edge` on `map-bg` 3.84 / 6.90:1; `road-edge` on `road` 4.39 / 3.58:1; `road-edge` on `map-grid-major` 3.03 / 5.28:1; vehicle and congestion colors on `road` (and `junction`) 4.68–11.51 / 3.63–6.67:1; `selection`, `preview`, and `invalid` on `road` 5.81–6.16 / 4.00–4.71:1. The road fill on `map-bg` (1.14 / 1.93:1) has no minimum, because the edge carries the contrast.
+Rendering rules:
+- The road edge is at least 1.5 CSS pixels wide at every zoom level (Arterial edges are thicker, D-66).
+- Selection, placement preview, and invalid placement reach only 1.1–1.4:1 against `road-edge`, so they are drawn over the road fill or the map, separated from the road edge, never relying on the boundary with the edge.
+- In forced-colors mode the renderer uses system colors: road fill `Canvas`, road edge `CanvasText`, selection `Highlight`; other editing feedback uses system colors and is distinguished by line style.
+The values are applied to `src/styles/tokens.css` at the start of Phase 04, before roads are first rendered, together with these token-test changes:
+- add `road-edge` against `map-bg`, `road`, and `junction` (at least 3:1);
+- add every `vehicle-*` and `congestion-*` color against `junction` (at least 3:1), in addition to `road`;
+- add `selection`, `preview`, and `invalid` against `road` (at least 3:1);
+- the test that keeps the decorative grid fainter than roads compares the grid with the contrast of `road-edge` on `map-bg`, because the road fill is not the contrast carrier.
+*Brand:* the light road is a warm near-white with a warm-gray edge on the beige map (D-59); the dark road keeps slate grays with a light edge. The accent, dark-theme surfaces, and congestion directions of D-42 are unchanged.
+*Affects:* `DESIGN_SYSTEM.md`, `src/styles/tokens.css`, `src/styles/tokens.test.ts`, `prompts/phases/04-road-editor.md`.
+
+**D-70 — Road ID allocation (resolves OQ-23; approved 2026-12-21).**
+Road IDs are generated by the editor in a fixed format, such as `r<n>`; Phase 04 documents the exact format in `ARCHITECTURE.md`. Within an editing session a road ID is never reused: the counter only increases, and undo and redo do not rewind it, so a road drawn after undoing another gets a new ID. This guarantee does not extend across separate sessions. When a project is loaded, the counter starts above the highest road ID currently present in it, and the counter is not saved with the project. This assumes that undo history and references to deleted roads are not persisted across sessions; a later phase that persists either must revisit this decision. No separate rule against `:` in road IDs is needed: the edge-ID suffix (`<a>-<b>`, two fractions) never contains `:`, so an edge ID splits unambiguously at its last `:`, and import validation (Phase 05) checks road IDs against the format.
+*Rationale:* reusing a road ID within a session could make the selection, caches, or other references silently point to a different road, and give two different pieces of road the same edge ID.
+*Alternatives rejected:* road IDs derived from road geometry (an ID would change whenever a road's endpoints are edited); random UUIDs (not deterministic).
+*Affects:* `ARCHITECTURE.md`, `prompts/phases/04-road-editor.md`.
 
 ---
 
@@ -402,14 +488,14 @@ No keyboard shortcut for switching between Design and Run modes has been chosen.
 **OQ-11 — Gridlock definition (Phase 07).**
 The precise detection rule for gridlock (D-11), such as a cycle of blocked vehicles or no progress for a given simulated duration, is not yet defined.
 
-**OQ-12 — Off-grid crossing points (Phase 04).**
+**OQ-12 — Off-grid crossing points (Phase 04).** *Resolved by D-61 and D-62 (exact derived intersection nodes; 10 m minimum edge).*
 Endpoints are grid-snapped, but two straight segments at arbitrary angles can cross between grid points (D-15). Whether such a crossing creates an off-grid intersection node, or the placement is rejected or adjusted, is not yet decided. The minimum segment length after splitting at a crossing is also undecided.
 
 **OQ-13 — Component library for complex widgets (first phase that needs one).**
-Whether to adopt a component library for Dialog, Popover, Tooltip, and Slider, and which one, is undecided. It is decided in the first phase that needs one of these widgets. React Aria Components (Apache-2.0) was named as a candidate for its accessibility and right-to-left support, but nothing is chosen.
+Whether to adopt a component library for Dialog, Popover, Tooltip, and Slider, and which one, is undecided. It is decided in the first phase that needs one of these widgets; Phase 04 does not need one (D-68). React Aria Components (Apache-2.0) was named as a candidate for its accessibility and right-to-left support, but nothing is chosen.
 
-**OQ-14 — Road color contrast against the map (Phases 03 and 04, before road colors are first rendered).**
-Follow-up from the Phase 02 audit. The road tokens in `src/styles/tokens.css` are not covered by the contrast test, and they are hard to tell apart from the map background. Light theme: `road` on `map-bg` 1.36:1, `road-edge` on `map-bg` 2.99:1, `junction` on `road` 1.19:1. Dark theme: `road` on `map-bg` 2.24:1, `road-edge` on `map-bg` 1.41:1 (darker than the road). Roads are essential content, for which the usual target is 3:1 (WCAG 1.4.11). Before road colors are first rendered, the road tokens must be adjusted or a documented alternative chosen (for example a road edge that carries the contrast), and the chosen pairs added to `src/styles/tokens.test.ts`. Phase 03 renders the map background (`map-bg`), so any change it makes to that token must keep this resolution possible; Phase 04 first renders roads and must resolve this question before it does.
+**OQ-14 — Road color contrast against the map (Phases 03 and 04, before road colors are first rendered).** *Resolved by D-69 (the road edge carries the contrast).*
+Follow-up from the Phase 02 audit. The road tokens in `src/styles/tokens.css` are not covered by the contrast test, and they are hard to tell apart from the map background. Light theme, measured against the D-59 map background (the Phase 02 audit measured 1.36:1 and 2.99:1 against the earlier background): `road` on `map-bg` 1.34:1, `road-edge` on `map-bg` 2.94:1, `junction` on `road` 1.19:1. Dark theme: `road` on `map-bg` 2.24:1, `road-edge` on `map-bg` 1.41:1 (darker than the road); four of the seven vehicle and congestion colors are below 3:1 against `junction` (2.45–2.99:1), found during the Phase 04 inspection. Roads are essential content, for which the usual target is 3:1 (WCAG 1.4.11). Before road colors are first rendered, the road tokens must be adjusted or a documented alternative chosen (for example a road edge that carries the contrast), and the chosen pairs added to `src/styles/tokens.test.ts`. Phase 03 renders the map background (`map-bg`), so any change it makes to that token must keep this resolution possible; Phase 04 first renders roads and must resolve this question before it does.
 
 **OQ-15 — Color-vision review of vehicle and congestion colors (Phase 09, before they are first rendered).**
 Follow-up from the Phase 02 audit. The contrast test checks congestion levels by brightness order only. A simulation of color-vision deficiency (Machado et al. 2009, CIE76 color difference, approximate) found weak pairs: with deuteranopia, `vehicle-1` and `vehicle-2` differ by about 3 (dark theme) and 6.5 (light theme); light-theme congestion `moderate` and `heavy` differ by 6.9, with a brightness ratio of only 1.31:1. With tritanopia, light `heavy` and `severe`, and dark `moderate` and `heavy`, differ by 9.4. Before vehicle and congestion colors are first rendered, they must receive a color-vision accessibility review. Color is still to be supplemented with patterns or shapes, so status never depends on color alone (`DESIGN_SYSTEM.md`). Phase 09 first renders moving vehicles and congestion and must complete this review before it does.
@@ -422,3 +508,19 @@ D-54 requires reproducible results for the same seed and configuration. Whether 
 
 **OQ-18 — Lane-change and filtering model (Phase 15).**
 How lane changes, merging, and motorcycle filtering are modeled (for example lane-index changes between lane lists, and a simplified filtering lane beside stopped queues rather than full lateral positions) is not decided, nor how they interact with gridlock detection (OQ-11).
+
+**OQ-19 — World extent for road endpoints (Phase 04).**
+D-62 rejects invalid geometry, but the area in which road endpoints may be placed is not decided. It bounds the integers used by the exact geometry of D-61 and is needed to validate imported projects (Phase 05). A natural candidate is the camera limit of 10 km from the origin (`MAX_CENTER_DISTANCE_M`), but it is not chosen.
+The extent also limits the floating-point positions derived from the exact geometry. The exact predicates use BigInt and stay exact at any size, but drawing and simulation positions are derived as `10·nx / d` (`ARCHITECTURE.md` section 4), which is a single correctly rounded division, identical in every browser, only while `10·nx` and `d` are integers below 2^53 (about 9.0 × 10^15), the largest range in which JavaScript numbers hold every integer exactly. Beyond it the integers are rounded before the division and results could differ. Crossing denominators grow with the square, and numerators with the cube, of the coordinate range: with every endpoint at most N grid units from the origin on each axis, a crossing's denominator is at most 8N² and its numerators at most 24N³, so `10·nx` stays below 2^53 while N is below about 33,000 grid units (about 330 km). The 10 km candidate (N = 1,000) is well inside this. The chosen extent must stay inside it, or the float derivation must change.
+
+**OQ-20 — Pointer details of the editing tools (Phase 04).**
+D-57 gives left-button drag to the active tool, but what a desktop left drag does in the Select and Road tools is not decided (for example panning, matching a one-finger drag on tablets, D-64). Also undecided: which road Enter selects when the editing cursor is on several roads, and whether the Erase tool has a keyboard action beyond selecting a road and pressing Delete. Also undecided is chained drawing: whether, after a road is finished (by click, tap, or Enter), the next road starts automatically from its endpoint, or the Road tool waits for a new start point. Neither behavior is assumed until this is decided.
+
+**OQ-21 — Crossing angle at T-junctions (Phase 04).**
+D-62 applies the 15° minimum to interior crossings and not to roads that share an endpoint. Whether it also applies where one road ends on the interior of another (a T-junction) is not decided. The 10 m minimum edge length applies there regardless.
+
+**OQ-22 — Clearance between roads that are not connected (Phase 04).**
+Roads are drawn at their real width (D-66), up to 14 m for two lanes per direction, while grid points are only 10 m apart. Roads that are not connected can therefore overlap on screen: for example two parallel roads on neighboring grid lines, or a road whose drawn end lies on another road although its endpoint is not on that road's centerline. Intersections can also be as little as 10 m apart, closer than a wide road is wide. D-62 checks only centerline geometry, so none of this is prevented. Not decided: whether unconnected roads must keep a clearance (for example their drawn widths apart), how it is measured, whether it applies near intersections, and whether a violation is an error or a warning. It must be decided before Phase 04 implements placement validation.
+
+**OQ-23 — Road ID allocation and lifetime (Phase 04, with persistence in Phase 05).** *Resolved by D-70 (the proposal below, approved with a clarification of its scope).*
+D-61 requires stable road IDs and derives edge IDs from them (`<roadId>:<a>-<b>`, `ARCHITECTURE.md` section 4). Not decided: the road ID format; whether an ID may be reused once its road no longer exists, for example by a new road drawn after undoing another; and whether the allocation counter is saved with the project. A proposal from the documentation review, not approved: road IDs in a fixed format such as `r<n>`; within an editing session the counter only increases and undo does not rewind it; on load the counter starts above the highest stored ID, so it is not saved; no separate rule against `:` in road IDs, because the edge-ID suffix never contains one and import validation (Phase 05) checks the format.
