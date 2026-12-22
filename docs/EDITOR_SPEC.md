@@ -27,7 +27,7 @@ Editing tools are available only in Design mode (D-14). Editing is not available
 - Intersections are graph nodes with three or more connected road directions, or explicit junctions where appropriate.
 - Crossing roads always connect: where two segments cross, an intersection node is created automatically and both segments are split at it. There are no bridges or non-connecting crossings (D-15). Do not create ambiguous crossings.
 - The editor stores the roads as drawn; nodes, edges, crossings, and T-junctions are derived from them deterministically (D-61). A crossing that falls between grid points becomes an exact intersection node at that point; it is never rejected, snapped, or approximated for that reason. A road endpoint that lies on another road's interior splits that road there (a T-junction).
-- Placement rules (D-62): roads may not overlap (two roads on the same line share at most one point); every derived edge is at least 10 m long; two roads crossing at a point strictly inside both meet at an acute angle of at least 15°. The angle rule does not apply to bends at a shared endpoint; whether it applies at T-junctions is open (OQ-21). Where road endpoints may be placed is open (OQ-19). Clearance between roads that are not connected, which can overlap on screen at their drawn width, is open (OQ-22).
+- Placement rules (D-62): roads may not overlap (two roads on the same line share at most one point); every derived edge is at least 10 m long; two roads crossing at a point strictly inside both meet at an acute angle of at least 15°. The angle rule does not apply to bends at a shared endpoint; whether it applies at T-junctions is open (OQ-21). Road endpoints must lie within ±10,000 m on each axis (grid indices −1,000 to +1,000); a placement outside is rejected, never moved to the boundary, and the map shows a subtle boundary of the buildable area (D-71). Clearance between roads that are not connected, which can overlap on screen at their drawn width, is open (OQ-22).
 - Road direction and lane count must be represented explicitly: two-way or one-way, with 1–2 lanes per direction (D-15).
 - Traffic drives on the right (D-16).
 - Deleting a road must clean up orphan nodes or preserve intentional endpoints. Erasing removes the whole road as drawn, never a single derived edge; roads it split are re-derived without those splits (D-65).
@@ -52,6 +52,7 @@ While the map has focus and an editing tool (Select, Road, or Erase) is active:
 - Select tool: Enter selects the road under the cursor. Which road is selected when several pass through the cursor is open (OQ-20).
 - Escape cancels an unfinished road.
 - Delete or Backspace deletes the selected road (D-65).
+- The editing cursor cannot move outside the buildable area (D-71).
 
 Outside editing contexts, including the Pan mode, keyboard navigation is unchanged (D-57): the arrow keys pan.
 
@@ -93,7 +94,7 @@ Show clear feedback for:
 - Road too short
 - Placement blocked by constraints
 
-Blocking errors reject the placement or edit and change nothing (D-62): identical endpoints, overlap with an existing road, a derived edge shorter than 10 m, or an interior crossing at less than 15°. Disconnected roads, separate network components, and dead ends are warnings: they are shown but never block editing.
+Blocking errors reject the placement or edit and change nothing (D-62): identical endpoints, overlap with an existing road, a derived edge shorter than 10 m, or an interior crossing at less than 15°. An endpoint outside the buildable area (D-71) is also a blocking error, checked before the others; pointer placements outside it show invalid placement feedback. Disconnected roads, separate network components, and dead ends are warnings: they are shown but never block editing.
 
 Validation should be deterministic and unit tested.
 
@@ -105,4 +106,4 @@ Each committed action (adding, erasing, or changing a road) is one step that rec
 
 ## 8. Import/export
 
-Project format must include schema version. Validate all imported IDs, coordinates, references, settings, and graph invariants before applying. Never partially mutate the active project on failed import.
+Project format must include schema version. Validate all imported IDs, coordinates, references, settings, and graph invariants before applying. Road endpoints that are not integers or lie outside the D-71 range reject the whole import. Never partially mutate the active project on failed import.

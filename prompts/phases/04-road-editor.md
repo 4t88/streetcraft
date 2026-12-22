@@ -9,7 +9,7 @@ This is an approval-gated project. Read the project docs and inspect the current
 ## TASK
 Implement the typed road graph, snapping, road drawing, connecting, selecting, deleting, validation feedback, and undo/redo. Add tests for graph invariants. Keep simulation out of scope.
 
-Applicable decisions (`docs/DECISIONS.md`): D-15, D-16, D-35, D-20, D-55, D-56, D-57, D-61 to D-70.
+Applicable decisions (`docs/DECISIONS.md`): D-15, D-16, D-35, D-20, D-55, D-56, D-57, D-61 to D-71.
 - Draw roads through the existing `MapRenderer` and camera (D-55, D-56). Assign left-button drag to the active tool; Space + drag and middle-button drag keep panning (D-57). What a desktop left drag does in the Select and Road tools is open (OQ-20).
 - This phase builds the editor as it operates in Design mode. The formal Design/Run mode system, mode switching, the edit-during-run confirmation, and simulation integration are introduced in Phase 09 (D-14, D-39). Do not add simulation controls or mode-switching behavior here.
 - Straight segments with grid-snapped endpoints at any angle; 1–2 lanes per direction; one-way roads; automatic intersections at crossings; no bridges (D-15).
@@ -22,7 +22,8 @@ Applicable decisions (`docs/DECISIONS.md`): D-15, D-16, D-35, D-20, D-55, D-56, 
 - Expose no intersection control settings; they arrive in Phase 07 (D-67).
 - Use visible tool labels with shortcuts and a help panel, not tooltips (D-68); no component library is needed (OQ-13 stays open).
 - Road colors (D-69, resolving OQ-14): before roads are first rendered, apply the D-69 road token values to `src/styles/tokens.css` and add the D-69 pairs to `src/styles/tokens.test.ts`, including the grid test change. Draw a road edge of at least 1.5 CSS pixels, keep editing feedback separated from the road edge, and support forced-colors mode as D-69 specifies.
-- Resolve OQ-19 (world extent for road endpoints), OQ-20 (pointer details of the editing tools, including chained drawing), OQ-21 (crossing angle at T-junctions), and OQ-22 (clearance between roads that are not connected) with the user before implementing the parts they affect.
+- World extent (D-71, resolving OQ-19): road endpoints are integer grid indices from −1,000 to +1,000 on each axis, with `MAX_ENDPOINT_GRID_INDEX` derived from `MAX_CENTER_DISTANCE_M / GRID_MINOR_SPACING_M`. Check endpoints before BigInt conversion and before other placement checks; show invalid feedback for pointer placements outside and never clamp them; stop the keyboard cursor at the boundary. Draw a subtle, proportionate buildable-area boundary that stays subordinate to roads in both themes and in forced-colors mode, and record its appearance in `DESIGN_SYSTEM.md`.
+- Resolve OQ-20 (pointer details of the editing tools, including chained drawing), OQ-21 (crossing angle at T-junctions), and OQ-22 (clearance between roads that are not connected) with the user before implementing the parts they affect.
 - Editing is desktop and tablet only; mobile is view-only (D-20).
 
 ## CONSTRAINTS

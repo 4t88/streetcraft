@@ -67,6 +67,7 @@ The road fill against `map-bg` has no minimum: the road edge carries the contras
 - Arterial roads have a visibly thicker edge than Local roads. The exact widths are recorded here when Phase 04 implements them.
 - Selection, placement preview, and invalid placement are drawn over the road fill or the map, separated from the road edge: against `road-edge` they reach only 1.1–1.4:1.
 - Forced-colors mode: road fill `Canvas`, road edge `CanvasText`, selection `Highlight`; other editing feedback uses system colors and is distinguished by line style.
+- Buildable-area boundary (D-71): a subtle indicator, such as a thin line, at ±10,000 m on each axis. It stays visually subordinate to roads, works in both themes and in forced-colors mode (with a system color, distinguished from road edges by line style), and does not dominate the map at ordinary zoom levels. The exact appearance is recorded here when Phase 04 implements it.
 
 The congestion test checks brightness ordering, not a full color-vision-deficiency simulation. Status must never rely on color alone: later phases pair these colors with shapes or patterns, and the final congestion visualization is validated in Phase 09.
 

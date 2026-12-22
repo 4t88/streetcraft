@@ -9,8 +9,10 @@ This is an approval-gated project. Read the project docs and inspect the current
 ## TASK
 Implement local-first project save/load, schema-versioned JSON import/export, validation, and safe failure handling. Do not add accounts or cloud storage.
 
-Applicable decisions (`docs/DECISIONS.md`): D-03, D-05.
+Applicable decisions (`docs/DECISIONS.md`): D-03, D-05, D-70, D-71.
 - Local-first only; no backend or accounts (D-03).
+- Reject the whole import if any road endpoint is not an integer or lies outside the D-71 range (grid indices −1,000 to +1,000 on each axis), without changing the active project.
+- Road IDs (D-70): reject the whole import if any road ID does not match the editor's road ID format (recorded in `ARCHITECTURE.md` in Phase 04). Do not save the road ID counter; on load, start it above the highest road ID present.
 - Choose localStorage or IndexedDB from measured project sizes and record it (OQ-06).
 
 ## CONSTRAINTS
