@@ -270,6 +270,7 @@ One world unit is one meter. The y axis points down, as on screen. The grid has 
 Space + drag and middle-button drag always pan (D-17). Until Phase 04 adds editing tools, left-button drag also pans; Phase 04 assigns left-drag to the active tool. The mouse wheel and trackpad pinch zoom around the pointer. On touch screens one finger pans and two fingers pinch-zoom around their midpoint; panning and zooming are viewing, so they are available on mobile (D-20). When the map has focus, the arrow keys pan; `+` and `-` zoom unless focus is in a text field or a modifier key is held. On-screen controls provide Zoom out, the current zoom level, Zoom in, and Reset view, as the non-gesture path required by `UX_ACCESSIBILITY.md`.
 *Affects:* `EDITOR_SPEC.md`, `UX_ACCESSIBILITY.md`, `prompts/phases/04-road-editor.md`.
 *Amended by D-64 for editing: left-button input goes to the active tool, arrow keys move the editing cursor while an editing tool is active, and on tablets a one-finger tap places road points. Viewing navigation is otherwise unchanged.*
+*Left-drag in editing tools is assigned by D-72: a drag pans and a click acts.*
 
 ---
 
@@ -392,6 +393,7 @@ The 15° rule does not apply to bends where roads meet at a shared endpoint. Dis
 **D-63 — Editor state and history.**
 Editor state (active tool, selection, editing cursor, unfinished road, and the current road collection with its history) is held in a Zustand store, which is added in Phase 04 as part of the approved stack. Road graph derivation, geometry, validation, and history are pure TypeScript, independent of Zustand and React, and testable in Vitest without a browser. Every committed action (adding, erasing, or changing a road) is one history step that records the road collection before and after it. Undo and redo restore the exact road collection; the graph is derived again from it. History holds at most 100 steps; the oldest step is dropped beyond that.
 *Affects:* `ARCHITECTURE.md`, `EDITOR_SPEC.md`.
+*Visible Undo and Redo controls, and Undo or Redo while a road is unfinished: D-72. The 100-step limit is unchanged.*
 
 **D-64 — Editing input: keyboard and tablet (amends D-57 for editing).**
 Keyboard, while the map has focus and an editing tool is active:
@@ -405,6 +407,7 @@ Outside editing contexts, keyboard navigation is unchanged from D-57: the arrow 
 Tablet touch: a one-finger tap places road points; a one-finger drag pans; a two-finger pinch zooms. Taps and drags are told apart reliably by movement and time thresholds, which are tunable constants. Desktop and tablet support editing; mobile stays view-only (D-20).
 *Affects:* `EDITOR_SPEC.md`, `UX_ACCESSIBILITY.md`, `prompts/phases/04-road-editor.md`.
 *Clarified 2026-12-21 (documentation review): the editing tools are Select, Road, and Erase. Pan is a navigation mode, not an editing tool; while it is active the keyboard works as outside editing contexts (D-57), so the arrow keys pan. On tablets a one-finger tap acts as a click for the active tool (in the Road tool it places a road point); a one-finger drag pans and a two-finger pinch zooms, as above.*
+*Enter in the Erase tool, and which road is chosen at the cursor: D-72.*
 
 **D-65 — Erasing removes whole roads.**
 The Erase tool, and Delete or Backspace on a selected road, remove the entire road as the user drew it, never a single derived edge. Roads that were split by the removed road are re-derived without those splits.
@@ -461,6 +464,23 @@ Road endpoints must lie in the square from −10,000 m to +10,000 m on each axis
 At this extent, every integer used by the exact geometry of D-61, and `10·nx` in the float derivation, stays more than 37,000 times below 2^53. Raising the limit later keeps existing projects valid; lowering it would not.
 *Alternatives rejected:* a smaller square with a reduced camera range (changes approved Phase 03 navigation without a measured need); a larger square such as ±100 km (no product need, and the camera would have to grow); only the safe-integer limit (the float derivation is reliable only to about 33,000 grid units).
 *Affects:* `ARCHITECTURE.md`, `EDITOR_SPEC.md`, `DESIGN_SYSTEM.md`, `prompts/phases/04-road-editor.md`, `prompts/phases/05-persistence.md`.
+
+**D-72 — Editing pointer model, road hit testing, and Undo controls (resolves OQ-20; approved 2026-12-22).**
+In every editing tool, on desktop and on tablets, a click or tap acts and a drag pans. On desktop, a left-button press whose movement before release is at or below the click/drag movement threshold is a click for the active tool, acted on at release; a press that moves more than the threshold pans the map, as a one-finger drag does on tablets (D-64). Touch keeps its movement and time thresholds (D-64). Space + drag and middle-button drag always pan, and a two-finger pinch zooms.
+- Select: a click or tap selects a road under the pointer.
+- Road: one click places the start and a second click finishes the road, with a live preview on desktop. There is no drag-to-draw.
+- Erase: a click or tap erases the first road under the pointer (D-65); on desktop, that road is highlighted while hovering.
+- Enter acts as a click at the editing cursor for the active tool: it starts or finishes a road (Road), selects (Select), or erases the highlighted road (Erase). No separate Erase shortcut is added.
+- An activation (click, tap, or Enter) where there is no road clears the selection in the Select tool and does nothing in the Erase tool.
+
+*Roads under a point:* the candidates are the roads whose drawn width (D-66), widened to a minimum hit width in CSS pixels, covers the point. They are ordered by the distance from the point to the road's centerline, nearest first. Roads at equal distance are ordered by the numeric part of their road IDs (D-70), compared as numbers, higher (newer) first; road IDs are never compared as strings, so `r10` comes before `r9`. An activation acts on the first candidate.
+*Cycling in the Select tool:* a selection is a repeat when it is at the same location as the previous selection and the candidate set there is unchanged. For a click or tap, the same location means within the repeat-selection radius of the previous one, in CSS pixels. For Enter, it means that the editing cursor is still at exactly the same grid point; a radius is not used, because one cursor step can be only a few pixels at low zoom. A repeat selects the next candidate, wrapping from the last to the first. The candidate order is fixed by the first selection of a cycle and kept until the cycle ends; the announced position refers to that order. Any other selection, at a different location or with a different candidate set, starts again with the first candidate. When there is more than one candidate, the selection is announced with its position among them (for example "2 of 3").
+*No chained drawing:* after a road is finished, the Road tool waits for a new start point. Continuing from the end of the previous road takes one more click or Enter at the same point, which connects because endpoints on the same grid point share a node (D-61). A rejected finish shows the reason and keeps the unfinished road; Escape cancels it.
+*Undo and Redo:* visible Undo and Redo controls are provided in Phase 04 on desktop and tablet, in addition to `Ctrl/Cmd + Z` and `Ctrl/Cmd + Shift + Z`, with visible labels and shortcuts (D-68). Each control is unavailable while its history is empty, and its shortcut then does nothing. When Undo or Redo is available and a road is unfinished, the unfinished road is cancelled first and then the history operation is performed. Escape always cancels an unfinished road. History keeps the 100-step limit of D-63.
+The click/drag movement threshold, the repeat-selection radius, and the minimum hit width are separate tunable constants.
+*Alternatives rejected:* drag-to-draw (impossible on tablets, where a drag pans); box selection and dragging roads (not in scope); automatic chaining (needs a Finish control on tablets and turns stray clicks into roads); a dedicated Erase shortcut (Enter already covers it); shortcuts as the only way to undo (tablets have no keyboard).
+*Affects:* `EDITOR_SPEC.md`, `UX_ACCESSIBILITY.md`, `prompts/phases/04-road-editor.md`.
+*Clarified 2026-12-22 (documentation audit): "acts on the first candidate" has one exception, a repeat selection in the Select tool, which cycles as described above. Enter in the Erase tool acts on the first candidate at the editing cursor, whichever road the mouse is hovering over.*
 
 ---
 
@@ -526,8 +546,8 @@ How lane changes, merging, and motorcycle filtering are modeled (for example lan
 D-62 rejects invalid geometry; this question asked in which area road endpoints may be placed. The extent bounds the integers used by the exact geometry of D-61 and is needed to validate imported projects (Phase 05). D-71 sets it to the camera-center limit of ±10 km on each axis (`MAX_CENTER_DISTANCE_M`), so the camera can center every valid endpoint.
 The extent also limits the floating-point positions derived from the exact geometry. The exact predicates use BigInt and stay exact at any size, but drawing and simulation positions are derived as `10·nx / d` (`ARCHITECTURE.md` section 4), which is a single correctly rounded division, identical in every browser, only while `10·nx` and `d` are integers below 2^53 (about 9.0 × 10^15), the largest range in which JavaScript numbers hold every integer exactly. Beyond it the integers are rounded before the division and results could differ. Crossing denominators grow with the square, and numerators with the cube, of the coordinate range: with every endpoint at most N grid units from the origin on each axis, a crossing's denominator is at most 8N² and its numerators at most 24N³, so `10·nx` stays below 2^53 while N is below about 33,000 grid units (about 330 km). The D-71 extent (N = 1,000) is well inside this: `10·nx` stays more than 37,000 times below 2^53. Any future increase of the extent must stay inside this limit, or the float derivation must change.
 
-**OQ-20 — Pointer details of the editing tools (Phase 04).**
-D-57 gives left-button drag to the active tool, but what a desktop left drag does in the Select and Road tools is not decided (for example panning, matching a one-finger drag on tablets, D-64). Also undecided: which road Enter selects when the editing cursor is on several roads, and whether the Erase tool has a keyboard action beyond selecting a road and pressing Delete. Also undecided is chained drawing: whether, after a road is finished (by click, tap, or Enter), the next road starts automatically from its endpoint, or the Road tool waits for a new start point. Neither behavior is assumed until this is decided.
+**OQ-20 — Pointer details of the editing tools (Phase 04).** *Resolved by D-72.*
+D-57 gave left-button drag to the active tool; this question asked what a desktop left drag does in the Select and Road tools, which road Enter selects when the editing cursor is on several roads, whether the Erase tool needs a keyboard action beyond Select and Delete, and whether drawing chains from the previous endpoint. D-72 answers all four: a drag pans and a click acts in every editing tool; candidates are ordered by centerline distance, then by higher numeric road ID, with cycling on repeated selection; Enter acts as a click at the cursor, including in Erase; and there is no chained drawing.
 
 **OQ-21 — Crossing angle at T-junctions (Phase 04).**
 D-62 applies the 15° minimum to interior crossings and not to roads that share an endpoint. Whether it also applies where one road ends on the interior of another (a T-junction) is not decided. The 10 m minimum edge length applies there regardless.
