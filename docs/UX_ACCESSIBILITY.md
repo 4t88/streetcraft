@@ -23,7 +23,7 @@ Suggested shortcuts, subject to conflict checks:
 - `+` / `-`: zoom
 - Arrow keys: pan the focused map (D-57). While an editing tool (Select, Road, or Erase) is active, they move the grid-aligned editing cursor in 10 m steps instead; in the Pan mode they keep panning (D-64)
 - Shift + arrow keys: pan the map while an editing tool is active (D-64)
-- `Enter`: acts as a click at the editing cursor in the active tool: starts or finishes a road, selects a road (again, with the cursor unmoved, to select the next one; where there is no road, it clears the selection), or erases the first road at the cursor, whichever road the mouse is hovering over (D-64, D-72)
+- `Enter`: acts as a click at the editing cursor in the active tool: starts or finishes a road, selects a road (again, with the cursor unmoved, to select the next one; where there is no road, it clears the selection), or erases the first road at the cursor, independently of the mouse position (D-64, D-72). In the Erase tool, the road Enter would erase is highlighted while the map has focus, in addition to the road under the mouse if that is a different one; the two highlights look different, not by color alone
 - `P`: play/pause, only when focus is not in a text input (D-17)
 
 Space is reserved for Space + drag panning (D-17), so it is not used for play/pause. A shortcut for switching between Design and Run modes is not yet chosen (OQ-10).

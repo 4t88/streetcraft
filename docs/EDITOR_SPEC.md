@@ -50,7 +50,7 @@ While the map has focus and an editing tool (Select, Road, or Erase) is active:
 - Shift + arrow keys pan the map.
 - Road tool: Enter starts a road at the cursor; Enter again finishes it there.
 - Select tool: Enter selects the first road at the cursor; Enter again, with the cursor still at the same grid point, selects the next (D-72). Enter where there is no road clears the selection.
-- Erase tool: Enter erases the road highlighted at the cursor, which is the first candidate there, whichever road the mouse is hovering over; where there is no road, it does nothing (D-72).
+- Erase tool: Enter erases the first candidate at the cursor, independently of the mouse position; where there is no road at the cursor, it does nothing, even if the mouse is over a road (D-72).
 - Escape cancels an unfinished road.
 - Delete or Backspace deletes the selected road (D-65).
 - The editing cursor cannot move outside the buildable area (D-71).
@@ -69,7 +69,7 @@ A left-button press whose movement before release is at or below the click/drag 
 
 - Candidates are the roads whose drawn width, widened to a minimum hit width in CSS pixels, covers the point. They are ordered by distance from the point to the road's centerline, nearest first. At equal distance, the road with the higher numeric road ID (the newer road, D-70) comes first; IDs are compared as numbers, never as strings, so `r10` comes before `r9`.
 - A click, tap, or Enter acts on the first candidate, except a repeat selection in the Select tool, which cycles as described below. Where there are no candidates, it clears the selection in the Select tool and does nothing in the Erase tool.
-- On desktop, the Erase tool highlights the road a click would erase while hovering.
+- Erase highlight: in the Erase tool, highlights show which roads a click and Enter would erase. On desktop, the first candidate under the mouse pointer is highlighted while the pointer is over the map. While the map has focus, the first candidate at the editing cursor is highlighted, on desktop and on tablets. If these are different roads, both are highlighted, and the highlight for Enter looks different from the highlight for the mouse, not by color alone. If they are the same road, it is highlighted once, with the highlight for Enter. On tablets there is no hover highlight.
 - Cycling (Select tool): a click or tap within the repeat-selection radius of the previous one, or Enter with the editing cursor still at the same grid point, selects the next candidate if the candidate set is unchanged, wrapping from the last to the first. The candidate order is fixed by the first selection of a cycle and kept until the cycle ends; the announced position refers to that order. A selection anywhere else, or with a different candidate set, starts again with the first candidate. With more than one candidate, the selection is announced with its position, for example "2 of 3".
 - The click/drag movement threshold, the repeat-selection radius, and the minimum hit width are separate tunable constants.
 
