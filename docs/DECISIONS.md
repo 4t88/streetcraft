@@ -482,7 +482,8 @@ The click/drag movement threshold, the repeat-selection radius, and the minimum 
 *Alternatives rejected:* drag-to-draw (impossible on tablets, where a drag pans); box selection and dragging roads (not in scope); automatic chaining (needs a Finish control on tablets and turns stray clicks into roads); a dedicated Erase shortcut (Enter already covers it); shortcuts as the only way to undo (tablets have no keyboard).
 *Affects:* `EDITOR_SPEC.md`, `UX_ACCESSIBILITY.md`, `prompts/phases/04-road-editor.md`.
 *Clarified 2026-12-22 (documentation audit): "acts on the first candidate" has one exception, a repeat selection in the Select tool, which cycles as described above.*
-*Corrected 2026-12-23 (review of PR #10, before merging), with the text above edited in place: this entry first said that Enter erases "the highlighted road", while the only highlight it defined was the road under the mouse, which can be a different road. Enter erases the first candidate at the editing cursor, independently of the mouse position; this replaces the same statement in the 2026-12-22 clarification. The highlight at the editing cursor, its different look, and the rule for when both targets are the same road are new and were approved on 2026-12-24.*
+*Corrected 2026-12-23 (review of PR #10, before merging), with the text above edited in place: this entry first said that Enter erases "the highlighted road", while the only highlight it defined was the road under the mouse, which can be a different road. Enter erases the first candidate at the editing cursor, independently of the mouse position; this replaces the same statement in the 2026-12-22 clarification.*
+*Approved 2026-12-24: the highlight at the editing cursor, its visual distinction from the highlight for the mouse, and the rule for when both targets are the same road, as described under Erase highlight above.*
 
 ---
 
