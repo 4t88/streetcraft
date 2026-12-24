@@ -4,7 +4,7 @@
 
 Use world/map coordinates independent of viewport pixels. Define grid spacing in world units. Camera state contains translation and zoom. Pointer coordinates must be transformed into world coordinates before editing.
 
-One world unit is one meter, with the y axis pointing down. The grid has minor lines every 10 m and major lines every 100 m; road endpoints snap to grid points (D-15). Zoom ranges from 0.5 to 8 CSS pixels per meter and starts at 2 (D-56). Navigation is defined in D-57: Space + drag and middle-button drag always pan; left-button drag pans only until Phase 04 assigns it to the active tool. Editing input is defined in D-64 (section 4).
+One world unit is one meter, with the y axis pointing down. The grid has minor lines every 10 m and major lines every 100 m; road endpoints snap to grid points (D-15). Zoom ranges from 0.5 to 8 CSS pixels per meter and starts at 2 (D-56). Navigation is defined in D-57: Space + drag and middle-button drag always pan, and left-button drag pans outside editing tools. In every editing tool a click acts and a drag pans (D-72). Editing input is defined in D-64 and D-72 (section 4).
 
 Road geometry is exact: endpoints are integer grid indices, and derived crossing points are exact rationals (D-61). The numeric representation, IDs, and graph invariants are specified in `ARCHITECTURE.md` section 4, "Road graph".
 
@@ -16,7 +16,7 @@ Road geometry is exact: endpoints are integer grid indices, and derived crossing
 4. Pan (also via spacebar + drag, D-17): a navigation mode, not an editing tool. The editing tools are Select, Road, and Erase (D-64).
 5. Optional road extension / node connection tool if it improves clarity
 
-Avoid tool overload in the first release. Tools show visible text labels with their keyboard shortcuts, and a help panel lists every shortcut (D-68). What a desktop left drag does in the Select and Road tools is open (OQ-20).
+Avoid tool overload in the first release. Tools show visible text labels with their keyboard shortcuts, and a help panel lists every shortcut (D-68). In every editing tool a click or tap acts and a drag pans (D-72).
 
 Editing tools are available only in Design mode (D-14). Editing is not available on mobile, which is view-only in v1 (D-20).
 
@@ -35,10 +35,10 @@ Editing tools are available only in Design mode (D-14). Editing is not available
 
 ## 4. Editing interactions
 
-- Click/tap to place a road start; move pointer to preview; click/tap to commit endpoint. Whether the next road then starts from that endpoint (chained drawing) is open (OQ-20).
+- Click/tap to place a road start; move the pointer to preview; click/tap to finish. A drag pans, also while a road is unfinished. After a road is finished, the tool waits for a new start; click or press Enter again at the endpoint to continue from it (D-72). A rejected finish shows the reason and keeps the unfinished road.
 - Escape cancels current drawing action.
 - Backspace/Delete removes selected object after clear selection feedback.
-- Undo/redo for all meaningful editor operations.
+- Undo/redo for all meaningful editor operations, through visible Undo and Redo controls and keyboard shortcuts (D-72).
 - Selection must have a visible outline or handle.
 - Tool labels and keyboard shortcuts are visible in the interface and listed in a help panel (D-68). No tooltip widget is used in Phase 04.
 - Provide a clear empty-state hint.
@@ -49,7 +49,8 @@ While the map has focus and an editing tool (Select, Road, or Erase) is active:
 - The arrow keys move a visible, grid-aligned editing cursor in 10 m steps.
 - Shift + arrow keys pan the map.
 - Road tool: Enter starts a road at the cursor; Enter again finishes it there.
-- Select tool: Enter selects the road under the cursor. Which road is selected when several pass through the cursor is open (OQ-20).
+- Select tool: Enter selects the first road at the cursor; Enter again, with the cursor still at the same grid point, selects the next (D-72). Enter where there is no road clears the selection.
+- Erase tool: Enter erases the first candidate at the cursor, independently of the mouse position; where there is no road at the cursor, it does nothing, even if the mouse is over a road (D-72).
 - Escape cancels an unfinished road.
 - Delete or Backspace deletes the selected road (D-65).
 - The editing cursor cannot move outside the buildable area (D-71).
@@ -58,7 +59,19 @@ Outside editing contexts, including the Pan mode, keyboard navigation is unchang
 
 ### Tablet touch (D-64)
 
-A one-finger tap acts as a click for the active tool: in the Road tool it places a road point. A one-finger drag pans; a two-finger pinch zooms. Taps and drags are told apart by movement and time thresholds, which are tunable constants. Mobile stays view-only (D-20).
+A one-finger tap acts as a click for the active tool: in the Road tool it places a road point. A one-finger drag pans; a two-finger pinch zooms. Taps and drags are told apart by movement and time thresholds, which are tunable constants. Tapping again at the same place in the Select tool cycles through the roads there (D-72). Mobile stays view-only (D-20).
+
+### Click and drag on desktop (D-72)
+
+A left-button press whose movement before release is at or below the click/drag movement threshold is a click, acted on at release; movement above the threshold pans the map and does not act. This applies in every editing tool.
+
+### Roads under a point (D-72)
+
+- Candidates are the roads whose drawn width, widened to a minimum hit width in CSS pixels, covers the point. They are ordered by distance from the point to the road's centerline, nearest first. At equal distance, the road with the higher numeric road ID (the newer road, D-70) comes first; IDs are compared as numbers, never as strings, so `r10` comes before `r9`.
+- A click, tap, or Enter acts on the first candidate, except a repeat selection in the Select tool, which cycles as described below. Where there are no candidates, it clears the selection in the Select tool and does nothing in the Erase tool.
+- Erase highlight: in the Erase tool, highlights show which roads a click and Enter would erase. On desktop, the first candidate under the mouse pointer is highlighted while the pointer is over the map. While the map has focus, the first candidate at the editing cursor is highlighted, on desktop and on tablets. If these are different roads, both are highlighted, and the highlight for Enter looks different from the highlight for the mouse, not by color alone. If they are the same road, it is highlighted once, with the highlight for Enter. On tablets there is no hover highlight.
+- Cycling (Select tool): a click or tap within the repeat-selection radius of the previous one, or Enter with the editing cursor still at the same grid point, selects the next candidate if the candidate set is unchanged, wrapping from the last to the first. The candidate order is fixed by the first selection of a cycle and kept until the cycle ends; the announced position refers to that order. A selection anywhere else, or with a different candidate set, starts again with the first candidate. With more than one candidate, the selection is announced with its position, for example "2 of 3".
+- The click/drag movement threshold, the repeat-selection radius, and the minimum hit width are separate tunable constants.
 
 ### Design and Run modes (D-14)
 
@@ -103,6 +116,8 @@ Validation should be deterministic and unit tested.
 Use command-based or snapshot-based history with a bounded memory strategy. Each user action should be atomic. Undoing a road placement must restore the exact previous graph state.
 
 Each committed action (adding, erasing, or changing a road) is one step that records the road collection before and after it. Undo and redo restore the exact road collection, and the graph is derived again from it. History holds at most 100 steps (D-63).
+
+Visible Undo and Redo controls are provided on desktop and tablet (D-72). Each is unavailable while its history is empty, and its shortcut then does nothing. When Undo or Redo is available and a road is unfinished, the unfinished road is cancelled first and then the history operation is performed. Escape always cancels an unfinished road.
 
 ## 8. Import/export
 

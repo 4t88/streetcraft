@@ -18,12 +18,12 @@ Suggested shortcuts, subject to conflict checks:
 - `E`: erase tool
 - `Escape`: cancel current operation / close transient UI
 - `Delete` or `Backspace`: delete selected item
-- `Ctrl/Cmd + Z`: undo
-- `Ctrl/Cmd + Shift + Z`: redo
+- `Ctrl/Cmd + Z`: undo (also a visible Undo control, D-72)
+- `Ctrl/Cmd + Shift + Z`: redo (also a visible Redo control, D-72)
 - `+` / `-`: zoom
 - Arrow keys: pan the focused map (D-57). While an editing tool (Select, Road, or Erase) is active, they move the grid-aligned editing cursor in 10 m steps instead; in the Pan mode they keep panning (D-64)
 - Shift + arrow keys: pan the map while an editing tool is active (D-64)
-- `Enter`: in the road tool, start or finish a road at the editing cursor; in the select tool, select the road under it (D-64)
+- `Enter`: acts as a click at the editing cursor in the active tool: starts or finishes a road, selects a road (again, with the cursor unmoved, to select the next one; where there is no road, it clears the selection), or erases the first road at the cursor, independently of the mouse position (D-64, D-72). In the Erase tool, the road Enter would erase is highlighted while the map has focus, in addition to the road under the mouse if that is a different one; the two highlights look different, not by color alone
 - `P`: play/pause, only when focus is not in a text input (D-17)
 
 Space is reserved for Space + drag panning (D-17), so it is not used for play/pause. A shortcut for switching between Design and Run modes is not yet chosen (OQ-10).
@@ -41,6 +41,7 @@ Show shortcuts next to the visible tool labels and in a help panel, and expose t
 - Respect reduced motion.
 - Sliders and custom controls must be keyboard operable and labeled.
 - Announce important simulation state changes without flooding screen readers.
+- When a road is selected and there is more than one candidate, announce the selection with its position, for example "2 of 3" (D-72).
 - Provide a non-canvas accessible control path for essential actions and settings.
 - Every form control and icon-only button has an accessible name. This is enforced by required component props, name-based component tests, and axe scans in the browser (D-47).
 
@@ -48,7 +49,7 @@ Show shortcuts next to the visible tool labels and in a help panel, and expose t
 
 Desktop is the primary editing target. Tablet should support core editing with adaptive panels. Mobile is view-only in v1 (D-20): users can view and navigate the map but cannot edit. Do not promise editing on mobile.
 
-On tablets a one-finger tap acts as a click for the active tool (in the Road tool it places a road point), a one-finger drag pans, and a two-finger pinch zooms; taps and drags are told apart reliably (D-64).
+On tablets a one-finger tap acts as a click for the active tool (in the Road tool it places a road point), a one-finger drag pans, and a two-finger pinch zooms; taps and drags are told apart reliably (D-64). Undo and Redo are visible controls, so they work without a keyboard (D-72).
 
 ## 5. Onboarding
 
